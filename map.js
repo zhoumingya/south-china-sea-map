@@ -134,21 +134,40 @@
       this.coast = [];
       this.image = new Image();
       this.resize = this.resize.bind(this);
+      // The regional relief can render without waiting for the global texture.
+      try {
+        this.gpu = this.setupGL();
+      } catch (error) {
+        console.warn('WebGL unavailable, using regional map.', error.message);
+      }
+      if (!this.gpu) this.enableSoftwareGlobe();
       this.image.addEventListener('load', () => {
-        try {
-          this.gpu = this.setupGL();
-        } catch (error) {
-          console.warn('WebGL unavailable, using regional map.', error.message);
-        }
-        if (!this.gpu) this.enableSoftwareGlobe();
-        for (const layer of this.layers)
-          if (layer.image) this.prepareLayer(layer);
+        if (this.gpu) {
+          const { gl } = this.gpu;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGB,
+            gl.RGB,
+            gl.UNSIGNED_BYTE,
+            this.image,
+          );
+        } else this.enableSoftwareGlobe();
         this.requestDraw();
       });
-      this.image.addEventListener('error', () => {
-        // Continue displaying the regional map if the global texture is unavailable.
-        this.useSoftware();
-      });
+      const preview = new Image();
+      preview.onload = () => {
+        const base = this.layers[0];
+        if (base.image) return;
+        base.image = preview;
+        base.preview = true;
+        this.prepareLayer(base);
+        this.requestDraw();
+      };
+      preview.fetchPriority = 'high';
+      preview.src = './assets/preview.webp';
+      this.image.fetchPriority = 'low';
       this.earth.addEventListener('webglcontextlost', (event) => {
         event.preventDefault();
         this.useSoftware();
@@ -181,11 +200,12 @@
     }
 
     loadLayer(layer) {
-      if (layer.loading || layer.image) return;
+      if (layer.loading || (layer.image && !layer.preview)) return;
       layer.loading = true;
       const image = new Image();
       image.decoding = 'async';
       image.onload = () => {
+        layer.preview = false;
         layer.image = image;
         if (this.gpu || this.software) this.prepareLayer(layer);
         this.requestDraw();
@@ -233,6 +253,7 @@
         ).data;
         canvas.width = 0;
       }
+      if (this.software) this.software.key = '';
       layer.ready = true;
     }
 
@@ -292,10 +313,7 @@
         antialias: false,
       });
       if (!gl) return null;
-      if (
-        gl.getParameter(gl.MAX_TEXTURE_SIZE) < Math.max(this.image.width, 3476)
-      )
-        return null;
+      if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 3476) return null;
       const program = gl.createProgram();
       for (const [type, code] of [
         [gl.VERTEX_SHADER, vertex],
@@ -333,9 +351,12 @@
         gl.TEXTURE_2D,
         0,
         gl.RGB,
+        1,
+        1,
+        0,
         gl.RGB,
         gl.UNSIGNED_BYTE,
-        this.image,
+        new Uint8Array([6, 22, 45]),
       );
       this.layers.forEach((layer, index) => {
         gl.activeTexture(gl.TEXTURE0 + index + 1);

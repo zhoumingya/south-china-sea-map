@@ -12,10 +12,12 @@
     <meta name="description" content="南海通日报的多维热点地图与事件档案" />
     <title>南海图志 · 南海通</title>
     <link rel="icon" href="./assets/compass.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="preload" as="image" href="./assets/relief-6.webp" />
+    <link rel="preload" as="image" href="./assets/earth.jpg" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
     <script defer src="./assets/events.js"></script>
-    <script defer src="./map.js"></script>
-    <script defer src="./app.js"></script>
+    <script defer src="./map.js?v=2"></script>
+    <script defer src="./app.js?v=2"></script>
   </head>
   <body>
     <a class="skip" href="#results-heading">跳到事件档案</a>
@@ -49,21 +51,77 @@
         >
           <canvas id="earth" aria-hidden="true"></canvas>
           <canvas id="grid" aria-hidden="true"></canvas>
-          <div id="map-labels" aria-hidden="true"></div>
+          <span id="map-loading" role="status">正在加载地图…</span>
+          <canvas id="ruler" aria-hidden="true"></canvas>
           <div id="markers" class="markers" aria-label="地图事件"></div>
         </div>
         <div class="map-top">
           <div class="map-heading">
-            <div class="eyebrow"><i></i> REGIONAL ATLAS</div>
             <h1>南海热点地图</h1>
             <p id="map-summary"></p>
           </div>
-          <div class="modes" role="group" aria-label="地图投影">
-            <button type="button" id="globe" aria-pressed="true">地球</button
-            ><button type="button" id="flat" aria-pressed="false">平面</button>
+          <div class="toolbar">
+            <div class="modes" role="group" aria-label="地图投影">
+              <button type="button" id="globe" aria-pressed="true">地球</button>
+              <button type="button" id="flat" aria-pressed="false">平面</button>
+            </div>
+            <button
+              id="layers"
+              type="button"
+              class="icon"
+              title="图层设置"
+              aria-label="图层设置"
+              aria-controls="layer-menu"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
+              </svg>
+            </button>
+            <button
+              id="expand"
+              class="icon"
+              title="全屏地图"
+              aria-label="全屏地图"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" />
+              </svg>
+            </button>
           </div>
         </div>
+        <section id="layer-menu" aria-label="地图图层" hidden>
+          <div class="basemaps">
+            <button id="terrain" aria-pressed="true">地形晕渲</button
+            ><button id="satellite" aria-pressed="false">卫星影像</button>
+          </div>
+          <label>海岸线<input type="checkbox" id="coast" checked /></label>
+          <label>地名标注<input type="checkbox" id="labels" checked /></label>
+          <label>经纬网<input type="checkbox" id="graticule" checked /></label>
+          <div class="depth-key">
+            <span>海深示意</span>
+            <div></div>
+            <small>浅海</small><small>深海</small>
+          </div>
+        </section>
+        <div class="measure-hint" hidden>
+          <span id="measure-text" role="status"></span
+          ><button id="measure-end">结束</button>
+        </div>
         <div class="map-tools" role="group" aria-label="地图控制">
+          <button
+            type="button"
+            class="icon"
+            id="measure"
+            aria-label="两点测距"
+            aria-pressed="false"
+            title="两点测距"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 16L16 3l5 5L8 21zM7 12l2 2m2-6 2 2m2-6 2 2" />
+            </svg>
+          </button>
           <button type="button" id="zoom-in" aria-label="放大" title="放大">
             +
           </button>
@@ -72,31 +130,31 @@
           </button>
           <button
             type="button"
+            class="icon"
             id="home"
             aria-label="回到南海"
             title="回到南海"
           >
-            ⌖
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7.5" />
+              <path d="M12 1v5m0 12v5M1 12h5m12 0h5" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
           </button>
+        </div>
+        <div class="map-stats">
+          <div id="distance"></div>
+          <span id="map-coordinate"></span
+          ><button id="credits">底图来源</button>
         </div>
         <div class="map-bottom">
           <div class="legend" id="legend" aria-label="按类别筛选"></div>
-          <div class="map-credit">
-            <span id="map-coordinate"></span
-            ><a
-              href="https://visibleearth.nasa.gov/"
-              target="_blank"
-              rel="noreferrer"
-              >NASA Blue Marble</a
-            >
-          </div>
         </div>
       </section>
       <aside class="archive" aria-label="事件档案">
         <div class="archive-header">
           <div class="archive-title">
             <div>
-              <span class="eyebrow">EVENT ARCHIVE</span>
               <h2 id="results-heading" tabindex="-1">事件档案</h2>
             </div>
             <span id="result-count" aria-live="polite"></span>
@@ -124,6 +182,7 @@
             <button class="text-button" type="button" id="clear">重置</button>
           </div>
         </div>
+        <button type="button" id="back-map" hidden>↑ 返回地图</button>
         <section
           id="detail"
           class="detail"
@@ -133,6 +192,13 @@
         <div class="list-heading">
           <span id="list-label">最新事件</span>
           <div class="list-actions">
+            <button
+              id="fit"
+              class="text-button"
+              title="在地图上显示列表内全部点位"
+            >
+              总览点位
+            </button>
             <button
               id="export"
               type="button"
@@ -164,7 +230,14 @@
             ▶
           </button>
           <div>
-            <strong>时间轴</strong><small id="active-date">全部时间</small>
+            <button
+              type="button"
+              id="day-mode"
+              aria-pressed="false"
+              title="切换累计或单日回放"
+            >
+              累计 ⇄</button
+            ><small id="active-date">全部时间</small>
           </div>
         </div>
         <div class="time-track">
@@ -193,7 +266,7 @@
       <form method="dialog">
         <button class="close quiet" aria-label="关闭说明">×</button>
       </form>
-      <span class="eyebrow">ARCHIVE NOTES</span>
+
       <h2>关于南海图志</h2>
       <p id="about-coverage"></p>
       <p>
@@ -203,14 +276,38 @@
         地图点位用于查阅事件。地点标注区分发生地点、会议或发布地点和近似海域。底图不绘制海洋主张线，不作为边界、航海或船位依据。
       </p>
       <p>
-        拖动旋转地球，双指或滚轮缩放。时间轴回放按日期逐步累积事件，和类别、地区、口径筛选可同时使用。
+        拖动旋转地球，双指或滚轮缩放。时间轴支持累计和单日回放，点击柱形可跳转日期，和类别、地区、口径筛选可同时使用。
       </p>
-      <a
-        href="https://visibleearth.nasa.gov/collection/1484/blue-marble"
-        target="_blank"
-        rel="noreferrer"
-        >NASA Visible Earth · Blue Marble</a
-      >
+      <p>
+        开启两点测距后，在地图点选两个位置可查看大圆距离。比例尺以画面中心为准。海深色带和地形仅作区域示意。
+      </p>
+      <h3>底图来源</h3>
+      <p>
+        地形与海深基于
+        <a
+          href="https://registry.opendata.aws/terrain-tiles/"
+          target="_blank"
+          rel="noreferrer"
+          >Mapzen Terrain Tiles</a
+        >。Global ETOPO1 terrain data © NOAA. GMTED2010 and SRTM terrain data
+        courtesy of the U.S. Geological Survey. Australia terrain data ©
+        Commonwealth of Australia (Geoscience Australia) 2017.
+      </p>
+      <p>
+        海岸线来自
+        <a
+          href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/"
+          target="_blank"
+          rel="noreferrer"
+          >Natural Earth 1:10m</a
+        >。卫星底图来自
+        <a
+          href="https://visibleearth.nasa.gov/collection/1484/blue-marble"
+          target="_blank"
+          rel="noreferrer"
+          >NASA Visible Earth · Blue Marble</a
+        >。
+      </p>
     </dialog>
     <noscript>请启用 JavaScript 以浏览地图和事件档案。</noscript>
   </body>

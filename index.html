@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#09161b" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="description" content="南海通日报的多维热点地图与事件档案" />
+    <title>南海图志 · 南海通</title>
+    <link rel="icon" href="./assets/compass.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./assets/events.js"></script>
+    <script defer src="./map.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#results-heading">跳到事件档案</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="南海图志首页">
+        <img src="./assets/compass.svg" alt="" width="37" height="37" />
+        <span
+          ><strong>南海图志</strong><small>SOUTH CHINA SEA ATLAS</small></span
+        >
+      </a>
+      <div class="mast-meta">
+        <i></i><span>南海通日报档案</span
+        ><span class="mast-date" id="coverage"></span>
+      </div>
+      <button
+        class="quiet about-button"
+        id="about"
+        type="button"
+        aria-label="档案说明"
+      >
+        <span aria-hidden="true">ⓘ</span><span>档案说明</span>
+      </button>
+    </header>
+    <main class="workspace">
+      <section class="atlas" aria-label="南海热点地图">
+        <div
+          id="map"
+          class="map"
+          tabindex="0"
+          aria-label="地球视图。方向键平移，加号和减号缩放。"
+        >
+          <canvas id="earth" aria-hidden="true"></canvas>
+          <canvas id="grid" aria-hidden="true"></canvas>
+          <div id="map-labels" aria-hidden="true"></div>
+          <div id="markers" class="markers" aria-label="地图事件"></div>
+        </div>
+        <div class="map-top">
+          <div class="map-heading">
+            <div class="eyebrow"><i></i> REGIONAL ATLAS</div>
+            <h1>南海热点地图</h1>
+            <p id="map-summary"></p>
+          </div>
+          <div class="modes" role="group" aria-label="地图投影">
+            <button type="button" id="globe" aria-pressed="true">地球</button
+            ><button type="button" id="flat" aria-pressed="false">平面</button>
+          </div>
+        </div>
+        <div class="map-tools" role="group" aria-label="地图控制">
+          <button type="button" id="zoom-in" aria-label="放大" title="放大">
+            +
+          </button>
+          <button type="button" id="zoom-out" aria-label="缩小" title="缩小">
+            −
+          </button>
+          <button
+            type="button"
+            id="home"
+            aria-label="回到南海"
+            title="回到南海"
+          >
+            ⌖
+          </button>
+        </div>
+        <div class="map-bottom">
+          <div class="legend" id="legend" aria-label="按类别筛选"></div>
+          <div class="map-credit">
+            <span id="map-coordinate"></span
+            ><a
+              href="https://visibleearth.nasa.gov/"
+              target="_blank"
+              rel="noreferrer"
+              >NASA Blue Marble</a
+            >
+          </div>
+        </div>
+      </section>
+      <aside class="archive" aria-label="事件档案">
+        <div class="archive-header">
+          <div class="archive-title">
+            <div>
+              <span class="eyebrow">EVENT ARCHIVE</span>
+              <h2 id="results-heading" tabindex="-1">事件档案</h2>
+            </div>
+            <span id="result-count" aria-live="polite"></span>
+          </div>
+          <label class="search"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="5.7" />
+              <path d="m15 15 4 4" /></svg
+            ><input
+              id="search"
+              type="search"
+              placeholder="搜索地点、事件或关键词"
+              aria-label="搜索事件"
+          /></label>
+          <div class="filters">
+            <select id="region" aria-label="地区">
+              <option value="">全部地区</option>
+            </select>
+            <select id="evidence" aria-label="资料口径">
+              <option value="">全部口径</option>
+              <option value="confirmed">日报列为事实</option>
+              <option value="stated">当事方说法</option>
+              <option value="reported">媒体报道</option>
+            </select>
+            <button class="text-button" type="button" id="clear">重置</button>
+          </div>
+        </div>
+        <section
+          id="detail"
+          class="detail"
+          hidden
+          aria-label="事件详情"
+        ></section>
+        <div class="list-heading">
+          <span id="list-label">最新事件</span>
+          <div class="list-actions">
+            <button
+              id="export"
+              type="button"
+              class="text-button"
+              title="导出当前筛选结果"
+            >
+              GeoJSON ↓</button
+            ><button
+              id="sort"
+              type="button"
+              class="text-button"
+              aria-pressed="false"
+            >
+              时间 ↓
+            </button>
+          </div>
+        </div>
+        <div id="events" class="event-list"></div>
+      </aside>
+      <section class="timeline" aria-label="事件时间轴">
+        <div class="time-intro">
+          <button
+            type="button"
+            id="play"
+            class="play"
+            aria-label="播放时间轴"
+            title="播放时间轴"
+          >
+            ▶
+          </button>
+          <div>
+            <strong>时间轴</strong><small id="active-date">全部时间</small>
+          </div>
+        </div>
+        <div class="time-track">
+          <div id="histogram" class="histogram" aria-hidden="true"></div>
+          <input
+            id="scrubber"
+            type="range"
+            min="0"
+            max="1"
+            value="1"
+            aria-label="按日期回放事件"
+          />
+          <div class="time-ticks" id="time-ticks"></div>
+        </div>
+        <button
+          type="button"
+          id="all-time"
+          class="quiet range-reset"
+          aria-pressed="true"
+        >
+          全部时间
+        </button>
+      </section>
+    </main>
+    <dialog id="about-dialog">
+      <form method="dialog">
+        <button class="close quiet" aria-label="关闭说明">×</button>
+      </form>
+      <span class="eyebrow">ARCHIVE NOTES</span>
+      <h2>关于南海图志</h2>
+      <p id="about-coverage"></p>
+      <p>
+        档案按事件或披露节点整理。同一议题的后续节点会列在事件详情中。来源链接沿用日报，口径标签记录日报的归类。打开来源可查看原文及日期。
+      </p>
+      <p>
+        地图点位用于查阅事件。地点标注区分发生地点、会议或发布地点和近似海域。底图不绘制海洋主张线，不作为边界、航海或船位依据。
+      </p>
+      <p>
+        拖动旋转地球，双指或滚轮缩放。时间轴回放按日期逐步累积事件，和类别、地区、口径筛选可同时使用。
+      </p>
+      <a
+        href="https://visibleearth.nasa.gov/collection/1484/blue-marble"
+        target="_blank"
+        rel="noreferrer"
+        >NASA Visible Earth · Blue Marble</a
+      >
+    </dialog>
+    <noscript>请启用 JavaScript 以浏览地图和事件档案。</noscript>
+  </body>
+</html>

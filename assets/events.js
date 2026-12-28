@@ -47,13 +47,61 @@ window.ATLAS_CATALOG = {
       "2026-12-22",
       "2026-12-23",
       "2026-12-24",
-      "2026-12-25"
+      "2026-12-25",
+      "2026-12-27",
+      "2026-12-28"
     ],
     "dateConflicts": [
       "探索二号水炮事件日期采用后续日报的 12 月 5 日口径，保留较早日报日期差异。"
     ]
   },
   "events": [
+    {
+      "id": "2026-12-27-guilin-mekong-summit",
+      "date": "2026-12-27",
+      "brief": "2026-12-28",
+      "category": "diplomacy",
+      "evidence": "confirmed",
+      "series": "lancang-mekong",
+      "title": "越南总理抵桂林出席澜湄合作会议",
+      "summary": "越南总理黎明兴于 12 月 27 日抵达广西桂林，出席第五次澜沧江—湄公河合作领导人会议。中方此前公布了会议安排。日报记录了抵达与参会，并跟踪后续联合文件和项目安排。",
+      "place": "广西桂林",
+      "region": "中国",
+      "lon": 110.29,
+      "lat": 25.27,
+      "precision": "城市级点位",
+      "sources": [
+        {
+          "label": "越南之声 · 抵达桂林",
+          "url": "https://english.vov.vn/en/diplomacy/pm-le-minh-hung-arrives-in-china-for-mekong-lancang-summit-post1801449.vov"
+        },
+        {
+          "label": "中国外交部 · 会议公告",
+          "url": "https://www.fmprc.gov.cn/web/zyxw/202612/t20261223_12084937.shtml"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-vietnam-lancang",
+      "date": "2026-12-26",
+      "brief": "2026-12-27",
+      "category": "diplomacy",
+      "evidence": "stated",
+      "series": "lancang-mekong",
+      "title": "越南公布澜湄合作领导人会议拟议议程",
+      "summary": "越南政府门户刊发常务副外长阮明武的会前说明。越方拟在第五次澜湄合作领导人会议上提出基础设施互联互通、绿色转型、创新和水资源管理倡议。公告未披露新签合同或海洋开发许可。",
+      "place": "河内",
+      "region": "越南",
+      "lon": 105.83,
+      "lat": 21.03,
+      "precision": "发布方所在地，非会议地点",
+      "sources": [
+        {
+          "label": "越南政府门户 · 会前说明",
+          "url": "https://en.baochinhphu.vn/mekong-lancang-cooperation-viet-nam-prioritizes-sustainable-water-resources-management-111261226111358768.htm"
+        }
+      ]
+    },
     {
       "id": "2026-12-24-philippines-vp",
       "date": "2026-12-24",

@@ -12,22 +12,1644 @@
     <meta name="description" content="南海通日报的多维热点地图与事件档案" />
     <title>南海图志 · 南海通</title>
     <link rel="icon" href="./assets/compass.svg" type="image/svg+xml" />
-    <link
-      rel="preload"
-      as="image"
-      href="./assets/preview.webp"
-      fetchpriority="high"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="./assets/relief-6.webp"
-      fetchpriority="low"
-    />
-    <link rel="stylesheet" href="./styles.css?v=2" />
-    <script defer src="./assets/events.js"></script>
-    <script defer src="./map.js?v=3"></script>
-    <script defer src="./app.js?v=2"></script>
+
+
+    <style>:root {
+  color-scheme: dark;
+  --bg: #081522;
+  --panel: #0a1825;
+  --strong: #e9f3f0;
+  --muted: #96aeae;
+  --faint: #6d888b;
+  --edge: #233746;
+  --mint: #91dfc8;
+  --header: 68px;
+  --timeline: 90px;
+  --rail: clamp(365px, 28vw, 420px);
+  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--strong);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: var(--mint);
+  text-decoration: none;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex='0']:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 20;
+  padding: 12px;
+  background: var(--bg);
+}
+.skip:focus {
+  top: 12px;
+}
+.topbar {
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  border-bottom: 1px solid var(--edge);
+  background: #091725;
+  position: relative;
+  z-index: 3;
+  gap: 15px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--strong);
+  flex-shrink: 0;
+}
+.brand strong {
+  display: block;
+  font-size: 19px;
+  letter-spacing: 0.13em;
+  line-height: 1.24;
+}
+.brand small,
+.eyebrow {
+  font:
+    600 9px/1.3 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  letter-spacing: 0.17em;
+  color: var(--mint);
+}
+.brand small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.mast-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #b8c9c9;
+  font-size: 12px;
+}
+.mast-meta i,
+.map-heading i {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: #75d1b9;
+  display: inline-block;
+  box-shadow: 0 0 10px #6af1ca88;
+}
+.mast-date {
+  color: var(--muted);
+  padding-left: 11px;
+  margin-left: 2px;
+  border-left: 1px solid var(--edge);
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.quiet {
+  white-space: nowrap;
+  padding: 8px 11px;
+  background: #12242a;
+  border: 1px solid #294249;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #c5d9d9;
+}
+.quiet:hover {
+  background: #1a363d;
+}
+.about-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: minmax(0, 1fr) var(--timeline);
+  height: calc(100dvh - var(--header));
+  min-height: 630px;
+}
+.atlas {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at 52% 55%,
+    #173c48,
+    #091922 70%,
+    #060e15
+  );
+  grid-column: 1;
+  grid-row: 1;
+}
+.map,
+.map canvas,
+.markers,
+#map-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map {
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+.map:active {
+  cursor: grabbing;
+}
+.map canvas,
+.markers,
+#map-labels {
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  z-index: 2;
+  background: var(--ring);
+  width: 31px;
+  height: 31px;
+  box-shadow:
+    0 0 0 3px #06182395,
+    0 2px 12px #0014228c;
+}
+.marker .count {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: #0c2131;
+  font:
+    700 13px system-ui,
+    sans-serif;
+}
+.marker.single {
+  background: transparent;
+  box-shadow: none;
+  width: 34px;
+  height: 34px;
+}
+.marker.single .count {
+  background: var(--dot);
+  width: 12px;
+  height: 12px;
+  border: 1.6px solid #faffff;
+  box-shadow:
+    0 0 0 3px #0924317a,
+    0 1px 12px var(--dot);
+}
+.marker[aria-current='true'],
+.marker:hover {
+  z-index: 4;
+}
+.marker[aria-current='true']::after,
+.marker:hover::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #ffffff26,
+    0 0 16px #62ffe955;
+  pointer-events: none;
+}
+.single[aria-current='true']::after,
+.single:hover::after {
+  inset: 4px;
+}
+.marker-caption {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  white-space: nowrap;
+  color: #fff;
+  pointer-events: none;
+  font:
+    600 12px/1.4 'PingFang SC',
+    system-ui,
+    sans-serif;
+  text-shadow:
+    0 1px 3px #031921,
+    0 0 5px #001524,
+    0 1px 2px #001524;
+}
+.marker[aria-current='true'] .marker-caption,
+.marker:hover .marker-caption {
+  background: #081d2df2;
+  border-radius: 5px;
+  padding: 3px 6px;
+  color: white;
+  box-shadow: 0 3px 12px #03182840;
+}
+.map-top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 27px 28px 34px;
+  background: linear-gradient(#07141cd6, transparent);
+  pointer-events: none;
+  gap: 12px;
+}
+
+.map-heading h1 {
+  font-size: 25px;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  margin: 0 0 6px;
+  text-shadow: 0 2px 8px #051116;
+}
+.map-heading p {
+  color: #e2eeee;
+  margin: 0;
+  font-size: 12px;
+  text-shadow: 0 2px 3px #000;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  align-items: center;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  background: #0a2030ee;
+  border: 1px solid #ffffff30;
+  border-radius: 9px;
+  height: 39px;
+  width: 39px;
+  box-shadow: 0 3px 12px #06152340;
+}
+.icon svg {
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 19px;
+  height: 19px;
+}
+.icon:hover,
+.icon[aria-expanded='true'],
+.icon[aria-pressed='true'],
+.map-tools .icon[aria-pressed='true'] {
+  background: #2c6866;
+  color: white;
+}
+.map-tools .icon {
+  box-shadow: none;
+  border-radius: 0;
+}
+#layer-menu,
+.measure-hint {
+  position: absolute;
+  z-index: 6;
+  border: 1px solid #ffffff2e;
+  background: #0a1e2af7;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px #04121e66;
+  border-radius: 13px;
+}
+#layer-menu {
+  top: 75px;
+  right: 24px;
+  padding: 14px;
+  width: 219px;
+  font-size: 13px;
+}
+#layer-menu label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 39px;
+  cursor: pointer;
+}
+#layer-menu input {
+  accent-color: var(--mint);
+  width: 17px;
+  height: 17px;
+}
+.basemaps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.basemaps button {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 7px;
+  background: #122e3b;
+  border: 1px solid #33505d;
+  font-size: 12px;
+}
+.basemaps button[aria-pressed='true'] {
+  background: #1c4848;
+  border-color: #87dfca;
+  color: #bff8ec;
+}
+.depth-key {
+  font-size: 11px;
+  color: #c9dcdc;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.depth-key div {
+  margin: 6px 0;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #56b9ba, #197a8b, #103b5b, #06122b);
+}
+.depth-key small:last-child {
+  float: right;
+}
+.measure-hint {
+  bottom: 93px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 6px 8px 6px 14px;
+  border-radius: 8px;
+}
+.measure-hint button {
+  font-size: 12px;
+  background: #23454c;
+  border: 0;
+  border-radius: 5px;
+  padding: 6px 9px;
+  margin-left: 8px;
+}
+.measuring .marker {
+  opacity: 0.38;
+  pointer-events: none;
+}
+.measuring .marker-caption {
+  visibility: hidden;
+}
+.measuring .map {
+  cursor: crosshair;
+}
+.map-stats {
+  position: absolute;
+  bottom: 60px;
+  left: 25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 3;
+  color: white;
+  text-shadow:
+    0 1px 2px #000,
+    0 1px 4px #00111c;
+  font:
+    11px ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+#distance {
+  min-width: max(46px, var(--bar-width));
+  white-space: nowrap;
+  text-align: center;
+  position: relative;
+  line-height: 17px;
+}
+#distance:after {
+  content: '';
+  position: absolute;
+  inset: auto auto -2px 50%;
+  transform: translateX(-50%);
+  width: var(--bar-width);
+  height: 4px;
+  border: 1px solid #f5ffff;
+  border-top: 0;
+  box-shadow: 0 1px 2px #06152388;
+}
+#credits {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px 2px;
+  font-size: 10px;
+  text-shadow: inherit;
+  pointer-events: auto;
+}
+.expanded {
+  overflow: hidden;
+}
+.expanded .atlas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  height: 100dvh;
+  min-height: 0;
+}
+#back-map {
+  display: none;
+}
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+.detail-actions button {
+  flex: 1;
+  background: #183c41;
+  border: 1px solid #365a60;
+  color: #d8f7ef;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 8px;
+}
+.detail-actions button:hover {
+  background: #2e5355;
+}
+.detail-actions input {
+  width: 100%;
+  font-size: 14px;
+}
+.modes {
+  display: flex;
+  pointer-events: auto;
+  padding: 3px;
+  border: 1px solid #39535a;
+  border-radius: 9px;
+  background: #0b1a20ec;
+  box-shadow: 0 5px 18px #03090e60;
+}
+.modes button {
+  border: 0;
+  background: transparent;
+  color: #a7bec0;
+  padding: 7px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.modes button[aria-pressed='true'] {
+  background: #245047;
+  color: #d7fff1;
+}
+.map-tools {
+  position: absolute;
+  right: 24px;
+  bottom: 88px;
+  display: grid;
+  border: 1px solid #3c565d;
+  border-radius: 9px;
+  background: #0b1c23f0;
+  box-shadow: 0 6px 20px #03090e77;
+}
+.map-tools button {
+  height: 37px;
+  width: 39px;
+  border: 0;
+  background: transparent;
+  font-size: 21px;
+  color: #d3eae5;
+}
+.map-tools button + button {
+  border-top: 1px solid #2c494f;
+}
+.map-tools button:hover {
+  background: #17363c;
+}
+.map-bottom {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 43px 24px 14px;
+  background: linear-gradient(transparent, #071722e0);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  pointer-events: auto;
+  max-width: 100%;
+}
+.legend button {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 8px 10px;
+  border: 1px solid #ffffff30;
+  background: #0b1c22e8;
+  border-radius: 6px;
+  color: #c5d7d7;
+}
+.legend button:hover,
+.legend button[aria-pressed='true'] {
+  border-color: var(--dot);
+  color: #f2fffb;
+  background: #183332;
+}
+.legend i,
+.event-dot {
+  background: var(--dot);
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+  flex: none;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dot), transparent 42%);
+}
+.archive {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--edge);
+  background: var(--panel);
+  overflow: auto;
+  scrollbar-color: #39565b transparent;
+  scrollbar-width: thin;
+}
+.archive-header {
+  padding: 19px 19px 13px;
+  background: var(--panel);
+}
+.archive-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.archive-title h2 {
+  font-size: 21px;
+  font-weight: 680;
+  margin: 3px 0 0;
+  letter-spacing: 0.05em;
+}
+.archive-title #result-count {
+  font-size: 11px;
+  color: #a9c6c4;
+  padding-bottom: 3px;
+  white-space: nowrap;
+}
+.search {
+  border: 1px solid #304950;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: #102335;
+}
+.search:focus-within {
+  border-color: #80c9b6;
+}
+.search svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: #9ab6b8;
+  stroke-width: 1.7;
+  flex: none;
+}
+.search input {
+  min-width: 0;
+  height: 40px;
+  flex: 1;
+  background: none;
+  border: 0;
+  font-size: 13px;
+  outline: none;
+}
+.search input:focus-visible {
+  outline: none;
+}
+.search input::placeholder {
+  color: #8fa7aa;
+}
+.filters {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+  align-items: center;
+}
+.filters select {
+  border: 1px solid #2a4348;
+  background: #102335;
+  border-radius: 7px;
+  padding: 7px 5px;
+  font-size: 11px;
+  min-width: 0;
+  flex: 1;
+}
+.text-button {
+  border: 0;
+  background: none;
+  color: #aad5cb;
+  font-size: 11px;
+  padding: 7px 4px;
+  white-space: nowrap;
+}
+.text-button:hover {
+  color: white;
+}
+.detail {
+  position: relative;
+  margin: 0 18px 13px;
+  padding: 15px;
+  border: 1px solid #365951;
+  border-radius: 11px;
+  background: radial-gradient(ellipse at 95% 0%, #1a4140, #102b35 72%);
+  flex-shrink: 0;
+}
+.detail .close {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  padding: 2px 8px;
+  font-size: 17px;
+}
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 31px;
+  flex-wrap: wrap;
+}
+.tag {
+  display: inline-flex;
+  border: 1px solid #385957;
+  border-radius: 4px;
+  padding: 3px 5px;
+  color: #cfe6df;
+  font-size: 10px;
+  line-height: 1.2;
+}
+.detail h3 {
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 10px 0 5px;
+}
+.detail-date {
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+  color: #a4c4c3;
+}
+.detail p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #d3e5e1;
+  margin: 8px 0;
+}
+.detail p.precision {
+  color: #9bb7b6;
+  font-size: 11px;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.sources a,
+.related button {
+  border: 1px solid #426259;
+  border-radius: 6px;
+  padding: 5px 7px;
+  color: #c1f2e2;
+  font-size: 10px;
+  line-height: 1.45;
+  background: #14302f;
+}
+.sources a:hover,
+.related button:hover {
+  background: #23504a;
+}
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-top: 11px;
+  color: #a8c8c5;
+  font-size: 10px;
+}
+.related button {
+  cursor: pointer;
+}
+.list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 19px 5px;
+  color: #9db5b7;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.event-list {
+  padding: 0 18px 18px;
+}
+.event {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  text-align: left;
+  border: 1px solid #263e44;
+  border-radius: 8px;
+  background: #102232;
+  padding: 11px 10px;
+  margin-bottom: 7px;
+  color: var(--strong);
+}
+.event:hover {
+  background: #172e34;
+  border-color: #507372;
+}
+.event[aria-current='true'] {
+  border-color: #70b5a2;
+  background: #143338;
+}
+.event-dot {
+  margin-top: 5px;
+}
+.event h3 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 640;
+}
+.event p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #a6bcbe;
+  overflow-wrap: anywhere;
+}
+.event time {
+  font:
+    10px/1.7 ui-monospace,
+    monospace;
+  color: #a6c6c5;
+  white-space: nowrap;
+}
+.empty {
+  padding: 20px 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #afc4c6;
+}
+.timeline {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  border-top: 1px solid #2c454a;
+  background: #0c1d2c;
+  padding: 12px 23px;
+}
+.time-intro {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+}
+#day-mode {
+  border: 0;
+  padding: 2px 0;
+  background: none;
+  color: var(--mint);
+  font-size: 12px;
+  cursor: pointer;
+}
+#day-mode:hover {
+  color: white;
+}
+#day-mode[aria-pressed='true'] {
+  color: #f9ca89;
+}
+.histogram {
+  cursor: pointer;
+}
+.histogram i:hover {
+  background: #e0fff9;
+}
+.marker.fresh .count {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.time-intro strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.time-intro small {
+  display: block;
+  font:
+    10px ui-monospace,
+    monospace;
+  color: #9ab6b7;
+  white-space: nowrap;
+}
+.play {
+  border: 1px solid #3d655e;
+  background: #193b36;
+  color: #bff8e7;
+  border-radius: 9px;
+  width: 38px;
+  height: 39px;
+  font-size: 15px;
+}
+.play:hover {
+  background: #28594f;
+}
+.time-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.histogram {
+  height: 22px;
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  padding: 0 6px;
+}
+.histogram i {
+  display: block;
+  flex: 1;
+  background: #508b81;
+  border-radius: 2px 2px 0 0;
+  min-width: 0;
+}
+.histogram i.future {
+  opacity: 0.26;
+}
+.histogram i.today {
+  background: #a6ead7;
+}
+.time-track input {
+  margin: 0;
+  width: 100%;
+  height: 18px;
+  accent-color: #91dfc8;
+  cursor: pointer;
+}
+.time-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: #a1bbbe;
+  font:
+    9px ui-monospace,
+    monospace;
+}
+.range-reset[aria-pressed='true'] {
+  border-color: #46776d;
+  color: #b8eddd;
+}
+dialog {
+  max-width: 490px;
+  width: calc(100% - 32px);
+  padding: 25px 26px;
+  border: 1px solid #36595a;
+  border-radius: 13px;
+  background: #10262b;
+  color: var(--strong);
+  box-shadow: 0 25px 90px #000a;
+}
+dialog::backdrop {
+  background: #02090ed9;
+}
+dialog .close {
+  float: right;
+  font-size: 17px;
+  padding: 2px 9px;
+}
+dialog h2 {
+  margin: 6px 0 12px;
+}
+dialog p,
+dialog a {
+  font-size: 13px;
+  line-height: 1.8;
+}
+dialog p {
+  color: #c6d9d9;
+}
+@media (max-width: 1050px) {
+  :root {
+    --rail: 335px;
+  }
+  .timeline {
+    padding: 12px 15px;
+    gap: 11px;
+  }
+  .map-top {
+    padding: 22px 19px 30px;
+  }
+  .map-bottom {
+    padding-inline: 16px;
+  }
+  .map-tools {
+    right: 16px;
+  }
+}
+@media (max-width: 730px) {
+  :root {
+    --header: 56px;
+  }
+  .topbar {
+    padding: 0 13px;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand strong {
+    font-size: 16px;
+  }
+  .brand small {
+    font-size: 7px;
+  }
+  .mast-meta {
+    display: none;
+  }
+  .workspace {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .atlas {
+    height: clamp(390px, 61svh, 570px);
+    min-height: 390px;
+  }
+  .map-top {
+    padding: 19px 13px 28px;
+  }
+  .map-heading h1 {
+    font-size: 19px;
+  }
+  .toolbar {
+    gap: 5px;
+  }
+  .toolbar .icon {
+    width: 34px;
+    height: 36px;
+  }
+  .toolbar .modes button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .map-stats {
+    left: 12px;
+    bottom: 50px;
+    font-size: 10px;
+    gap: 9px;
+  }
+  #layer-menu {
+    right: 12px;
+    top: 64px;
+  }
+  .measure-hint {
+    bottom: 77px;
+    font-size: 11px;
+  }
+  #back-map {
+    display: block;
+    align-self: flex-start;
+    border: 0;
+    border-radius: 6px;
+    background: #193641;
+    color: var(--mint);
+    font-size: 12px;
+    padding: 8px 10px;
+    margin: 0 13px 10px;
+  }
+  .search input {
+    font-size: 16px;
+  }
+  .search input::placeholder {
+    font-size: 13px;
+  }
+  .map-tools {
+    overflow: hidden;
+  }
+  .marker-caption {
+    font-size: 11px;
+  }
+  .map-bottom .legend {
+    max-width: 100%;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .map-bottom .legend button {
+    justify-content: center;
+    min-height: 34px;
+    font-size: clamp(9px, 2.7vw, 12px);
+    padding: 6px 1px;
+  }
+  .map-top {
+    gap: 3px;
+  }
+  .map-tools button {
+    width: 38px;
+    height: 40px;
+  }
+
+  .map-heading p {
+    font-size: 10px;
+  }
+  .modes button {
+    padding: 7px 9px;
+  }
+  .map-tools {
+    right: 12px;
+    bottom: 81px;
+  }
+  .map-tools button {
+    height: 40px;
+    width: 38px;
+  }
+  .map-bottom {
+    padding: 25px 11px 11px;
+    gap: 5px;
+  }
+  .legend {
+    gap: 4px;
+  }
+  .legend button {
+    font-size: 10px;
+    padding: 8px 5px;
+    gap: 4px;
+  }
+  .legend i {
+    width: 5px;
+    height: 5px;
+  }
+
+  .timeline {
+    order: 1;
+    min-height: 78px;
+    padding: 10px;
+    gap: 8px;
+  }
+  .time-intro {
+    gap: 6px;
+  }
+  .time-intro strong {
+    font-size: 11px;
+  }
+  .time-intro small,
+  .range-reset {
+    font-size: 9px;
+  }
+  .play {
+    width: 36px;
+    height: 42px;
+  }
+  .range-reset {
+    padding: 7px 5px;
+  }
+  .time-ticks {
+    font-size: 8px;
+  }
+  .archive {
+    order: 2;
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+  .archive-header {
+    padding: 17px 13px 12px;
+  }
+  .archive-title {
+    margin-bottom: 11px;
+  }
+  .archive-title h2 {
+    font-size: 23px;
+  }
+  .filters select {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .event-list {
+    padding: 0 12px 15px;
+  }
+  .event {
+    padding: 11px;
+    min-height: 59px;
+  }
+  .event h3 {
+    font-size: 13px;
+  }
+  .event p {
+    font-size: 11px;
+  }
+  .detail {
+    margin: 0 12px 12px;
+  }
+  .detail p {
+    font-size: 13px;
+  }
+  .sources a,
+  .related button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .marker-caption {
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event,
+  .modes button,
+  .quiet,
+  .legend button,
+  .play {
+    transition:
+      background 0.15s,
+      border-color 0.15s;
+  }
+  .atlas {
+    animation: appear 0.36s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 731px) and (max-width: 913px) {
+  .map-bottom {
+    padding-inline: 10px;
+  }
+  .legend button {
+    font-size: 10px;
+    padding: 7px 5px;
+  }
+  .map-heading h1 {
+    font-size: 19px;
+  }
+  .toolbar {
+    gap: 4px;
+  }
+  .modes button {
+    padding: 7px;
+  }
+}
+@media (max-width: 365px) {
+  .map-heading h1 {
+    font-size: 16px;
+  }
+  .toolbar .modes button {
+    padding: 7px 5px;
+  }
+  .map-top {
+    padding-inline: 9px;
+  }
+  .map-heading p {
+    font-size: 9px;
+  }
+  .map-stats {
+    gap: 6px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 730px) {
+  #day-mode {
+    font-size: 11px;
+    min-height: 25px;
+    padding-top: 0;
+  }
+  .time-intro small {
+    font-size: 9px;
+  }
+  .archive-header {
+    padding-bottom: 9px;
+  }
+  .list-actions {
+    gap: 5px;
+  }
+  .list-heading {
+    padding-inline: 13px;
+  }
+  .list-actions .text-button {
+    min-height: 36px;
+  }
+  .time-track {
+    overflow: hidden;
+  }
+}
+#map-loading {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  background: #071b29ed;
+  color: #d8fff4;
+  border: 1px solid #98daca59;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 4;
+}
+.topics {
+  position: absolute;
+  z-index: 3;
+  left: 26px;
+  top: 90px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.topics button,
+#map-note,
+#layer-menu button {
+  border: 1px solid #a4cccc35;
+  background: #0b2031e8;
+  border-radius: 8px;
+  color: #dbebee;
+  cursor: pointer;
+}
+.topics button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 3px 9px #020d163d;
+}
+[data-topic='oil'] {
+  --accent: #ffc875;
+}
+[data-topic='fish'] {
+  --accent: #80edc7;
+}
+[data-topic='claims'] {
+  --accent: #b9d2ff;
+}
+.topics i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+}
+.topics [aria-pressed='true'] {
+  color: var(--accent);
+  background: #193545f5;
+  border-color: var(--accent);
+}
+[aria-pressed='true'] i {
+  background-color: var(--accent);
+}
+#keys span {
+  color: var(--mint);
+}
+#map-note {
+  position: absolute;
+  top: 132px;
+  left: 26px;
+  padding: 5px 10px;
+  z-index: 3;
+  font-size: 11px;
+}
+#map-note:disabled {
+  pointer-events: none;
+  opacity: 0.92;
+}
+#layer-menu {
+  width: min(327px, calc(100% - 24px));
+  max-height: calc(100% - 90px);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.layer-heading,
+.control-row,
+.jump,
+.fish-scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.layer-heading {
+  border-bottom: 1px solid var(--edge);
+  padding: 10px 13px;
+}
+.layer-heading strong {
+  font-size: 15px;
+  margin-right: auto;
+}
+#layer-menu button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+#layer-menu button:hover,
+#layer-menu button[aria-pressed='true'] {
+  color: #bcfff0;
+  background: #245454;
+}
+#layer-menu #hide-panel,
+#dismiss {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font: 22px/1 system-ui;
+  padding: 0;
+}
+.panel-content {
+  padding: 5px 15px 15px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #44616b transparent;
+}
+.control-row {
+  border-top: 1px solid #ffffff1c;
+  padding: 4px 0;
+  justify-content: space-between;
+}
+.control-row:first-child {
+  border: 0;
+}
+.control-row label {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.control-row > span {
+  color: #a5bbbb;
+  font-size: 11px;
+}
+#parties,
+#line-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+#parties label,
+#line-types label {
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 12px;
+}
+#parties label {
+  border-radius: 6px;
+  background: #172f3e;
+  padding: 0 7px;
+}
+#parties input {
+  margin-left: auto;
+  order: 2;
+}
+#parties i {
+  width: 13px;
+  height: 3px;
+  background: var(--key);
+  border-radius: 5px;
+}
+#line-types {
+  border-top: 1px solid #ffffff1a;
+  margin-top: 10px;
+  padding-top: 8px;
+}
+#line-types input,
+#parties input {
+  width: 14px;
+  height: 14px;
+}
+#line-types #eez + i,
+#line-types #sea + i,
+#line-types #shelf + i,
+#line-types #dash + i,
+.land-key,
+.treaty-key {
+  width: 17px;
+  border-top: 2px dashed #ccdae0;
+}
+#line-types #sea + i {
+  border-top-style: dotted;
+}
+#line-types #dash + i,
+.treaty-key {
+  border-top: 3px solid #eef2ff;
+}
+#line-types #shelf + i {
+  border: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    #ccc 0 7px,
+    transparent 7px 10px,
+    #ccc 10px 12px,
+    transparent 12px 15px
+  );
+}
+.panel-content p,
+#info-body p {
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #b5cbd4;
+  margin: 6px 0 10px;
+}
+#layer-menu .option {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.option input {
+  margin-left: auto;
+}
+#layer-menu input[type='range'] {
+  width: 52%;
+}
+.fish-key {
+  height: 7px;
+  border-radius: 9px;
+  background: linear-gradient(
+    90deg,
+    #434c9a,
+    #3573be,
+    #169fc6,
+    #12d2bd,
+    #81df86,
+    #ffe37d
+  );
+}
+.fish-scale {
+  margin-top: 4px;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.oil-chip {
+  color: #ffb34c;
+}
+.new-chip {
+  color: #ff79ba;
+}
+#layer-sources {
+  width: 100%;
+  margin: 5px 0 12px;
+}
+#readout {
+  position: absolute;
+  z-index: 5;
+  bottom: 91px;
+  left: 24px;
+  max-height: 34%;
+  overflow-y: auto;
+  width: min(360px, calc(100% - 85px));
+  padding: 13px 39px 12px 15px;
+  background: #081d2bf7;
+  border: 1px solid #81b0b778;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0013216b;
+  overscroll-behavior: contain;
+  font-size: 13px;
+}
+#dismiss {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  color: #f1fffe;
+  border: 0;
+  background: transparent;
+}
+#info-body a {
+  margin-left: 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+#info-body div + div {
+  padding-top: 9px;
+  border-top: 1px solid #d2fffa30;
+}
+#info-body div:last-child p {
+  margin-bottom: 0;
+}
+@media (max-width: 730px) {
+  .topics {
+    left: 12px;
+    top: 69px;
+    gap: 4px;
+  }
+  .topics button {
+    font-size: 11px;
+    padding: 0 8px;
+    min-height: 30px;
+    gap: 4px;
+  }
+  #map-note {
+    top: 105px;
+    left: 12px;
+  }
+  #layer-menu {
+    top: 60px;
+    max-height: calc(100% - 72px);
+  }
+  #readout {
+    bottom: 77px;
+    left: 12px;
+    width: calc(100% - 75px);
+    padding: 10px 30px 10px 12px;
+  }
+  #readout strong {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .topics {
+    top: 63px;
+    left: 8px;
+  }
+  .topics button {
+    padding: 0 6px;
+  }
+}
+</style>
+    <script defer fetchpriority="high" src="./assets/events.js"></script>
+
+
+
   </head>
   <body>
     <a class="skip" href="#results-heading">跳到事件档案</a>
@@ -101,18 +1723,112 @@
             </button>
           </div>
         </div>
+        <div class="topics" role="group" aria-label="专题图层">
+          <button data-topic="claims" aria-pressed="true"><i></i>主张线</button>
+          <button data-topic="oil" aria-pressed="false"><i></i>油气区块</button>
+          <button data-topic="fish" aria-pressed="false">
+            <i></i>渔业资源
+          </button>
+          <button id="keys" aria-controls="layer-menu" aria-expanded="false">
+            图例 <span>⌄</span>
+          </button>
+        </div>
+        <button id="map-note" hidden></button>
+        <section id="readout" aria-live="polite" hidden>
+          <button id="dismiss" aria-label="关闭图层详情">×</button>
+          <div id="info-body"></div>
+        </section>
         <section id="layer-menu" aria-label="地图图层" hidden>
-          <div class="basemaps">
-            <button id="terrain" aria-pressed="true">地形晕渲</button
-            ><button id="satellite" aria-pressed="false">卫星影像</button>
+          <div class="layer-heading">
+            <strong>图层与图例</strong><button id="restore">恢复默认</button
+            ><button id="hide-panel" aria-label="收起图层">×</button>
           </div>
-          <label>海岸线<input type="checkbox" id="coast" checked /></label>
-          <label>地名标注<input type="checkbox" id="labels" checked /></label>
-          <label>经纬网<input type="checkbox" id="graticule" checked /></label>
-          <div class="depth-key">
-            <span>海深示意</span>
-            <div></div>
-            <small>浅海</small><small>深海</small>
+          <div class="panel-content">
+            <div class="control-row">
+              <label
+                ><input type="checkbox" id="claims" checked />海洋主张线</label
+              ><span>ICAS · 2020</span>
+            </div>
+            <div id="claim-options">
+              <div id="parties"></div>
+              <div id="line-types"></div>
+              <p>
+                各方主张示意，部分线段为推算或重合。仅绘研究区内部分范围，不表示已划定国界。
+              </p>
+            </div>
+            <label class="option"
+              ><i class="treaty-key"></i>海洋划界文件涉及线段<input
+                id="treaty"
+                type="checkbox"
+                checked
+            /></label>
+            <label class="option"
+              ><i class="land-key"></i>陆地边界参考<input
+                id="land"
+                type="checkbox"
+                checked
+            /></label>
+            <div class="control-row">
+              <label><input type="checkbox" id="oil" />油气区块</label
+              ><span>历史公告 · 10 块</span>
+            </div>
+            <div id="oil-options" hidden>
+              <p>
+                <b class="oil-chip">■</b> 2012 年中海油开放区块 9 个<br /><b
+                  class="new-chip"
+                  >■</b
+                >
+                2024 年前山 03 探矿权挂牌 1 个
+              </p>
+              <div class="jump">
+                <button id="jump12">定位南海西部</button
+                ><button id="jump24">定位前山 03</button>
+              </div>
+              <p>
+                点按区块查看面积及公告。现行许可、储量和生产状态请查阅主管机构。
+              </p>
+            </div>
+            <div class="control-row">
+              <label><input type="checkbox" id="fish" />渔业资源</label
+              ><span>鱼类丰富度</span>
+            </div>
+            <div id="fish-options" hidden>
+              <div class="fish-key"></div>
+              <div class="fish-scale">
+                <span>1</span><span>70</span><span>85</span><span>93</span
+                ><span>98</span><span>100</span>
+              </div>
+              <p>
+                全球百分位 · 约 55
+                公里网格。点按海域可查六科鱼类观测汇总。丰富度不代表鱼群密度或可捕量。
+              </p>
+            </div>
+            <label class="option" id="fade-row"
+              >资源层透明度<input
+                type="range"
+                min="0"
+                max="85"
+                value="47"
+                id="fade"
+            /></label>
+            <label class="option"
+              >显示事件点位<input id="pins" type="checkbox" checked
+            /></label>
+            <button id="layer-sources">资料来源与适用范围 ↗</button>
+            <div class="basemaps">
+              <button id="terrain" aria-pressed="true">地形晕渲</button
+              ><button id="satellite" aria-pressed="false">卫星影像</button>
+            </div>
+            <label>海岸线<input type="checkbox" id="coast" checked /></label>
+            <label>地名标注<input type="checkbox" id="labels" checked /></label>
+            <label
+              >经纬网<input type="checkbox" id="graticule" checked
+            /></label>
+            <div class="depth-key">
+              <span>海深示意</span>
+              <div></div>
+              <small>浅海</small><small>深海</small>
+            </div>
           </div>
         </section>
         <div class="measure-hint" hidden>
@@ -283,13 +1999,78 @@
         档案按事件或披露节点整理。同一议题的后续节点会列在事件详情中。来源链接沿用日报，口径标签记录日报的归类。打开来源可查看原文及日期。
       </p>
       <p>
-        地图点位用于查阅事件。地点标注区分发生地点、会议或发布地点和近似海域。底图不绘制海洋主张线，不作为边界、航海或船位依据。
+        地图点位用于查阅事件。地点标注区分发生地点、会议或发布地点和近似海域。专题图层独立于日报时间轴。线条和点位仅供比较，不作确权、划界、航海或捕鱼依据。
       </p>
       <p>
         拖动旋转地球，双指或滚轮缩放。时间轴支持累计和单日回放，点击柱形可跳转日期，和类别、地区、口径筛选可同时使用。
       </p>
       <p>
         开启两点测距后，在地图点选两个位置可查看大圆距离。比例尺以画面中心为准。海深色带和地形仅作区域示意。
+      </p>
+      <h3 id="theme-sources">主张与划界</h3>
+      <p>
+        采用
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href="https://storymaps.arcgis.com/stories/3d09acc2eb0b4a6db31d39be1ab84486"
+          >ICAS 南海海洋主张图集</a
+        >
+        2020 年版本。包括<a
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.arcgis.com/home/item.html?id=a107ef4255ef4bfdbea51996017a17ad"
+          >南海断续线</a
+        >、<a
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.arcgis.com/home/item.html?id=b4ca093462a6461cb5b53b646b14ab46"
+          >U 形线</a
+        >、专属经济区范围、领海及部分外大陆架提交线。图集含推算与裁切，未反映后续变化。共同涉及的线段可重合。白色实线据<a
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.arcgis.com/home/item.html?id=4a09da916eb641979ab29d29fe2753f7"
+          >划界文件图层</a
+        >，各文件适用范围不同。陆地边界取自
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-boundary-lines/"
+          >Natural Earth</a
+        >，均为示意。
+      </p>
+      <h3>油气勘探公告</h3>
+      <p>
+        按<a
+          href="https://files.pca-cpa.org/pcadocs/The%20Philippines%27%20Memorial%20-%20Volume%20V%20%28Annexes%20103-157%29.pdf#page=139"
+          target="_blank"
+          rel="noreferrer"
+          >中海油 2012 年公告坐标表（附件 121）</a
+        >及<a
+          href="https://www.zhanjiang.gov.cn/zjsfw/bmdh/zrzyj/zwggk/gtzy/dzkc/content/post_1883636.html"
+          target="_blank"
+          rel="noreferrer"
+          >湛江市政府 2024 年挂牌公告</a
+        >绘制。仅收录这两批公告，不代表全部油气区块、现行开发权或实际作业。
+      </p>
+      <h3>渔业资源</h3>
+      <p>
+        <a
+          href="https://tiles.arcgis.com/tiles/IkktFdUAcY3WrH25/arcgis/rest/services/rich_marine_taxa_global55km/MapServer"
+          target="_blank"
+          rel="noreferrer"
+          >Half-Earth / Map of Life</a
+        >
+        海洋鱼类分布模型的丰富度百分位，使用
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.arcgis.com/home/item.html?id=4941d54145bf4b2ca3fe86714d62dc28"
+          >2026 年发布的矢量版本</a
+        >，非实时监测。另汇总
+        <a href="https://obis.org/" target="_blank" rel="noreferrer">OBIS</a>
+        2000—2025 年六科鱼类记录，网格约
+        1.41°，与模型尺度不同。采样不均，空白不代表无鱼。
       </p>
       <h3>底图来源</h3>
       <p>
@@ -320,5 +2101,2427 @@
       </p>
     </dialog>
     <noscript>请启用 JavaScript 以浏览地图和事件档案。</noscript>
-  </body>
+  <script>
+document.addEventListener('DOMContentLoaded',()=>{
+  if (!window.ATLAS_CATALOG) {
+    document.getElementById('map-loading').innerHTML='<a href="./">事件目录加载失败 · 刷新重试</a>';
+    document.getElementById('map-loading').style.pointerEvents='auto';
+    return;
+  }
+  (() => {
+  const RAD = Math.PI / 180;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const wrap = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
+  const initial = { lon: 113.1, lat: 13.0, zoom: 1 };
+  const regions = [
+    { id: 6, west: 74, north: 47, spanX: 79, spanY: 69, threshold: 0 },
+    { id: 7, west: 96, north: 29, spanX: 36, spanY: 33, threshold: 1.28 },
+    { id: 8, west: 106, north: 23, spanX: 18, spanY: 17, threshold: 2.6 },
+  ];
+  const labels = [
+    [113.5, 13.2, '南　海', 'main'],
+    [104.5, 25.8, '中 国', 'region'],
+    [107.5, 15.95, '越 南', 'region'],
+    [124.8, 12.3, '菲律宾', 'region'],
+    [104.5, 12.8, '柬埔寨', 'region'],
+    [102.2, 18.5, '老 挝', 'region'],
+    [100.6, 15.1, '泰 国', 'region'],
+    [114.3, 2.1, '婆罗洲', 'region'],
+    [121, 23.6, '台湾岛', 'land'],
+    [109.65, 19.25, '海南岛', 'land'],
+    [101.6, 4.8, '马来半岛', 'land'],
+    [99.6, 1.6, '苏门答腊岛', 'land'],
+    [112, 16.6, '西沙群岛', 'sea'],
+    [114.4, 9.1, '南沙群岛', 'sea'],
+    [101.5, 9.2, '泰国湾', 'sea'],
+    [128.1, 18.5, '菲律宾海', 'sea'],
+    [119.13, 21.8, '巴士海峡', 'sea'],
+    [121, 8.2, '苏禄海', 'sea'],
+    [107.7, 19.85, '北部湾', 'sea'],
+    [121.3, 16.2, '吕宋岛', 'land'],
+    [117.5, 10, '巴拉望岛', 'land'],
+    [124.7, 7.55, '棉兰老岛', 'land'],
+    [107.5, -5, '爪哇海', 'sea'],
+    [108.35, 2.75, '纳土纳群岛', 'land'],
+    [113.3, 15.75, '中沙群岛', 'sea', 2.1],
+    [118.9, 24.6, '台湾海峡', 'sea', 1.6],
+    [110.2, 20.2, '琼州海峡', 'sea', 3],
+    [121.95, 12.9, '锡布延海', 'sea', 2.4],
+    [109.5, 18.25, '三亚', 'city', 1.5],
+    [110.33, 20.02, '海口', 'city', 1.5],
+    [113.27, 23.13, '广州', 'city', 1.6],
+    [108.37, 22.82, '南宁', 'city', 1.5],
+    [108.22, 16.06, '岘港', 'city', 1.6],
+    [109.2, 12.24, '芽庄', 'city', 1.6],
+    [106.7, 10.78, '胡志明市', 'city', 1.3],
+    [103.82, 1.29, '新加坡', 'city', 1.3],
+    [116.07, 5.98, '亚庇', 'city', 1.5],
+    [110.35, 1.55, '古晋', 'city', 1.5],
+    [118.74, 9.74, '普林塞萨港', 'city', 1.6],
+    [123.9, 10.31, '宿务', 'city', 1.5],
+    [120.3, 22.63, '高雄', 'city', 1.5],
+    [118.09, 24.48, '厦门', 'city', 1.6],
+    [114.17, 22.32, '香港', 'city', 2.4],
+    [120.62, 16.41, '碧瑶', 'city', 2.3],
+    [120.6, 18.2, '佬沃', 'city', 2.4],
+    [120.28, 14.83, '苏比克湾', 'city', 3],
+  ];
+
+  const vertex = `
+    attribute vec2 position;
+    varying vec2 pixel;
+    void main(){ pixel=position; gl_Position=vec4(position,0.,1.); }
+  `;
+  const fragment = `
+    precision highp float;
+    varying vec2 pixel;
+    uniform sampler2D earth;
+    uniform sampler2D overview, regional, detail;
+    uniform vec4 extent0, extent1, extent2;
+    uniform vec3 blend;
+    uniform vec2 size;
+    uniform vec2 center;
+    uniform float scale;
+    uniform float planar;
+    const float PI=3.14159265;
+    vec3 relief(vec3 base, sampler2D tex, vec2 location, vec4 extent, float opacity){
+      vec2 uv=(location-extent.xy)/extent.zw;
+      vec2 edge=min(uv,1.-uv);
+      float weight=opacity*smoothstep(0.,.055,min(edge.x,edge.y));
+      if(weight<=0.) return base;
+      return mix(base,texture2D(tex,uv).rgb,weight);
+    }
+    void main(){
+      vec2 p=pixel*size/(2.0*scale);
+      float r=length(p);
+      float lon=center.x;
+      float lat=center.y;
+      float depth=1.0;
+      if(planar<0.5){
+        if(r>1.0){
+          float halo=exp(-(r-1.0)*44.)*.21;
+          float speck=step(.9992,fract(sin(dot(floor(gl_FragCoord.xy),vec2(17.783,67.349)))*43857.5));
+          gl_FragColor=vec4(vec3(.022,.049,.079)+halo*vec3(.22,.58,.73)+speck*.18,1.);
+          return;
+        }
+        depth=sqrt(max(0.,1.-r*r));
+        lat=asin(clamp(depth*sin(center.y)+p.y*cos(center.y),-1.,1.));
+        lon=lon+atan(p.x,depth*cos(center.y)-p.y*sin(center.y));
+      }else{
+        lon=lon+p.x/max(.28,cos(center.y));
+        lat=clamp(lat+p.y,-PI/2.,PI/2.);
+      }
+      vec3 photo=texture2D(earth,vec2(fract(.5+lon/(2.*PI)),.5-lat/PI)).rgb;
+      float luminance=dot(photo,vec3(.23,.58,.19));
+      float water=smoothstep(.004,.14,photo.b-max(photo.r,photo.g));
+      vec3 land=mix(vec3(.065,.16,.15),vec3(.56,.64,.44),pow(luminance,.72));
+      land=mix(land,photo,.26);
+      vec3 ocean=mix(vec3(.024,.10,.154),vec3(.12,.39,.45),clamp(luminance*1.42,0.,1.));
+      vec3 color=mix(land,ocean,water);
+      vec2 location=vec2(mod(lon+PI,2.*PI)-PI,lat)*(180./PI);
+      color=relief(color,overview,location,extent0,blend.x);
+      color=relief(color,regional,location,extent1,blend.y);
+      color=relief(color,detail,location,extent2,blend.z);
+      float vignette=1.-.15*clamp(length(pixel)*.68,0.,1.);
+      color*=vignette*(.76+.24*depth);
+      if(planar<.5) color+=pow(1.-depth,5.)*vec3(.10,.29,.34);
+      gl_FragColor=vec4(color,1.);
+    }
+  `;
+
+  class AtlasMap {
+    constructor(element, onFrame) {
+      this.element = element;
+      this.earth = element.querySelector('#earth');
+      this.grid = element.querySelector('#grid');
+      this.ctx = this.grid.getContext('2d');
+      this.onFrame = onFrame;
+      this.camera = { ...initial };
+      this.flat = false;
+      this.pointers = new Map();
+      this.options = { terrain: true, grid: true, labels: true, coast: true };
+      this.layers = regions.map((region) => ({ ...region }));
+      this.coast = [];
+      this.image = new Image();
+      this.resize = this.resize.bind(this);
+      // The regional relief can render without waiting for the global texture.
+      try {
+        this.gpu = this.setupGL();
+      } catch (error) {
+        console.warn('WebGL unavailable, using regional map.', error.message);
+      }
+      if (!this.gpu) this.enableSoftwareGlobe();
+      this.image.addEventListener('load', () => {
+        if (this.gpu) {
+          const { gl } = this.gpu;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGB,
+            gl.RGB,
+            gl.UNSIGNED_BYTE,
+            this.image,
+          );
+        } else this.enableSoftwareGlobe();
+        this.requestDraw();
+      });
+      this.previewPending = true;
+      const preview = new Image();
+      preview.onload = () => {
+        this.previewPending = false;
+        const base = this.layers[0];
+        if (base.image) return;
+        base.image = preview;
+        base.preview = true;
+        this.prepareLayer(base);
+        this.requestDraw();
+      };
+      preview.onerror = () => {
+        this.previewPending = false;
+        this.requestDraw();
+      };
+      preview.fetchPriority = 'high';
+      preview.src = 'data:image/webp;base64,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';
+      this.image.fetchPriority = 'low';
+      this.earth.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault();
+        this.useSoftware();
+      });
+      this.loadEarth = () => {
+        if (!this.image.src) this.image.src = './assets/earth.jpg';
+      };
+      this.image.addEventListener('error', () => {
+        this.earthFailed = true;
+        this.requestDraw();
+      });
+      fetch('./assets/shore.json')
+        .then((response) => response.json())
+        .then((lines) => {
+          if (!this.fullShore) this.coast = lines;
+          this.requestDraw();
+        })
+        .catch(() => {
+          this.loadCoast();
+        });
+      new ResizeObserver(this.resize).observe(element);
+      this.bindControls();
+      this.resize();
+    }
+
+    loadCoast() {
+      if (this.requestedCoast) return;
+      this.requestedCoast = true;
+      fetch('./assets/coast.json')
+        .then((r) => r.json())
+        .then((lines) => {
+          this.coast = lines;
+          this.fullShore = true;
+          this.requestDraw();
+        })
+        .catch(() => {
+          this.requestedCoast = false;
+          this.coastRetry = Date.now() + 15000;
+        });
+    }
+    useSoftware() {
+      this.gpu = null;
+      this.enableSoftwareGlobe();
+      for (const layer of this.layers) {
+        layer.ready = false;
+        if (layer.image) this.prepareLayer(layer);
+      }
+      this.requestDraw();
+    }
+
+    loadLayer(layer) {
+      if (layer.loading || (layer.image && !layer.preview)) return;
+      layer.loading = true;
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        layer.preview = false;
+        layer.image = image;
+        if (this.gpu || this.software) this.prepareLayer(layer);
+        this.requestDraw();
+      };
+      image.onerror = () => {
+        if (!layer.retried) {
+          layer.retried = true;
+          setTimeout(() => {
+            layer.loading = false;
+            this.loadLayer(layer);
+          }, 1800);
+        } else {
+          layer.failed = true;
+          this.requestDraw();
+        }
+      };
+      image.src = './assets/relief-' + layer.id + '.webp';
+    }
+
+    prepareLayer(layer) {
+      const { image } = layer;
+      if (this.gpu) {
+        const { gl } = this.gpu;
+        gl.activeTexture(gl.TEXTURE0 + this.layers.indexOf(layer) + 1);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGB,
+          gl.RGB,
+          gl.UNSIGNED_BYTE,
+          image,
+        );
+        gl.activeTexture(gl.TEXTURE0);
+      } else if (this.software) {
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        layer.pixels = context.getImageData(
+          0,
+          0,
+          image.width,
+          image.height,
+        ).data;
+        canvas.width = 0;
+      }
+      if (this.software) this.software.key = '';
+      layer.ready = true;
+    }
+
+    layersForView() {
+      const { zoom, lon, lat } = this.camera;
+      return this.layers.map((layer) => {
+        const { west, north, spanX, spanY, threshold } = layer;
+        const margin = 30 / zoom;
+        const visible =
+          lon > west - margin &&
+          lon < west + spanX + margin &&
+          lat > north - spanY - margin &&
+          lat < north + margin;
+        if (!this.options.terrain || !visible || zoom < threshold) return 0;
+        if (!this.previewPending) this.loadLayer(layer);
+        return layer.ready
+          ? clamp((zoom - threshold) * 3, 0, 1) * clamp((zoom - 0.28) * 3, 0, 1)
+          : 0;
+      });
+    }
+
+    forceFlat() {
+      this.flat = true;
+      this.element.dispatchEvent(new Event('mapfallback'));
+      this.requestDraw();
+    }
+
+    enableSoftwareGlobe() {
+      try {
+        const source = document.createElement('canvas');
+        source.width = this.image.naturalWidth || 2;
+        source.height = this.image.naturalHeight || 1;
+        const ctx = source.getContext('2d');
+        if (this.image.naturalWidth)
+          ctx.drawImage(this.image, 0, 0, source.width, source.height);
+        const texture = ctx.getImageData(
+          0,
+          0,
+          source.width,
+          source.height,
+        ).data;
+        this.software = {
+          texture,
+          width: source.width,
+          height: source.height,
+          canvas: document.createElement('canvas'),
+          key: '',
+        };
+      } catch {
+        this.forceFlat();
+      }
+    }
+
+    setupGL() {
+      const gl = this.earth.getContext('webgl', {
+        alpha: false,
+        antialias: false,
+      });
+      if (!gl) return null;
+      if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 3476) return null;
+      const program = gl.createProgram();
+      for (const [type, code] of [
+        [gl.VERTEX_SHADER, vertex],
+        [gl.FRAGMENT_SHADER, fragment],
+      ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+        throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW,
+      );
+      const attr = gl.getAttribLocation(program, 'position');
+      gl.enableVertexAttribArray(attr);
+      gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGB,
+        1,
+        1,
+        0,
+        gl.RGB,
+        gl.UNSIGNED_BYTE,
+        new Uint8Array([6, 22, 45]),
+      );
+      this.layers.forEach((layer, index) => {
+        gl.activeTexture(gl.TEXTURE0 + index + 1);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGB,
+          1,
+          1,
+          0,
+          gl.RGB,
+          gl.UNSIGNED_BYTE,
+          new Uint8Array(3),
+        );
+        gl.uniform1i(
+          gl.getUniformLocation(
+            program,
+            ['overview', 'regional', 'detail'][index],
+          ),
+          index + 1,
+        );
+        gl.uniform4f(
+          gl.getUniformLocation(program, 'extent' + index),
+          layer.west,
+          layer.north,
+          layer.spanX,
+          -layer.spanY,
+        );
+      });
+      gl.activeTexture(gl.TEXTURE0);
+      return {
+        gl,
+        uniforms: Object.fromEntries(
+          ['size', 'center', 'scale', 'planar', 'blend'].map((key) => [
+            key,
+            gl.getUniformLocation(program, key),
+          ]),
+        ),
+      };
+    }
+
+    resize() {
+      this.width = this.element.clientWidth;
+      this.height = this.element.clientHeight;
+      if (!this.width || !this.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      this.dpr = Math.min(
+        dpr,
+        Math.sqrt(3_000_000 / (this.width * this.height)),
+        2,
+      );
+      for (const canvas of [this.earth, this.grid]) {
+        canvas.width = Math.round(this.width * this.dpr);
+        canvas.height = Math.round(this.height * this.dpr);
+      }
+      this.requestDraw();
+    }
+
+    get scale() {
+      return Math.min(this.width / 0.49, this.height / 0.55) * this.camera.zoom;
+    }
+
+    point(lon, lat) {
+      const distance = wrap(lon - this.camera.lon) * RAD;
+      const phi = lat * RAD;
+      const focus = this.camera.lat * RAD;
+      const depth =
+        Math.sin(focus) * Math.sin(phi) +
+        Math.cos(focus) * Math.cos(phi) * Math.cos(distance);
+      if (!this.flat && depth < 0) return null;
+      const dx = this.flat
+        ? distance * Math.max(0.28, Math.cos(focus))
+        : Math.cos(phi) * Math.sin(distance);
+      const dy = this.flat
+        ? phi - focus
+        : Math.cos(focus) * Math.sin(phi) -
+          Math.sin(focus) * Math.cos(phi) * Math.cos(distance);
+      return [
+        this.width / 2 + dx * this.scale,
+        this.height / 2 - dy * this.scale,
+      ];
+    }
+
+    unproject(px, py) {
+      const x = (px - this.width / 2) / this.scale;
+      const y = (this.height / 2 - py) / this.scale;
+      const focus = this.camera.lat * RAD;
+      if (this.flat) {
+        const lat = this.camera.lat + y / RAD;
+        return Math.abs(lat) > 90
+          ? null
+          : [
+              wrap(
+                this.camera.lon + x / (RAD * Math.max(0.28, Math.cos(focus))),
+              ),
+              lat,
+            ];
+      }
+      if (x * x + y * y > 1) return null;
+      const z = Math.sqrt(1 - x * x - y * y);
+      const lat = Math.asin(
+        clamp(z * Math.sin(focus) + y * Math.cos(focus), -1, 1),
+      );
+      const delta = Math.atan2(x, z * Math.cos(focus) - y * Math.sin(focus));
+      return [wrap(this.camera.lon + delta / RAD), lat / RAD];
+    }
+
+    requestDraw() {
+      if (this.frame) return;
+      this.frame = requestAnimationFrame(() => {
+        this.frame = 0;
+        this.draw();
+      });
+    }
+
+    draw() {
+      if (!this.width || !this.height) return;
+      const { width, height, dpr, camera, scale, ctx } = this;
+      const { lon, lat } = camera;
+      const rangeX =
+        width / 2 / this.scale / RAD / Math.max(0.25, Math.cos(lat * RAD));
+      const rangeY = height / 2 / this.scale / RAD;
+      if (
+        !this.options.terrain ||
+        this.camera.zoom < 0.75 ||
+        lon - rangeX < 81 ||
+        lon + rangeX > 146 ||
+        lat - rangeY < -15 ||
+        lat + rangeY > 40 ||
+        this.layers[0].failed
+      )
+        this.loadEarth();
+      if (
+        this.options.coast &&
+        (this.camera.zoom > 1.25 ||
+          lon - rangeX < 95 ||
+          lon + rangeX > 133 ||
+          lat - rangeY < -6 ||
+          lat + rangeY > 33) &&
+        !(this.coastRetry > Date.now())
+      )
+        this.loadCoast();
+      this.weights = this.layersForView();
+      const base = this.layers[0];
+      const status = this.element.querySelector('#map-loading');
+      status.hidden =
+        !!(this.gpu || this.software || this.flat) &&
+        (this.options.terrain
+          ? base.ready || (!!this.image.naturalWidth && base.failed)
+          : !!this.image.naturalWidth);
+      if (!status.hidden)
+        status.textContent = this.earthFailed
+          ? '底图加载失败，可刷新重试'
+          : '正在加载地图…';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      if (this.gpu) {
+        const { gl, uniforms } = this.gpu;
+        gl.viewport(0, 0, this.earth.width, this.earth.height);
+        gl.uniform2f(uniforms.size, width, height);
+        gl.uniform2f(uniforms.center, lon * RAD, lat * RAD);
+        gl.uniform1f(uniforms.scale, scale);
+        gl.uniform1f(uniforms.planar, Number(this.flat));
+        gl.uniform3fv(uniforms.blend, this.weights);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      } else if (!this.software && this.flat && this.image.naturalWidth) {
+        const factor = Math.max(0.28, Math.cos(lat * RAD));
+        const imageWidth = scale * 2 * Math.PI * factor;
+        const imageHeight = scale * Math.PI;
+        const top = height / 2 - (90 - lat) * RAD * scale;
+        const left = width / 2 - (180 + lon) * RAD * scale * factor;
+        ctx.filter = 'brightness(.63) saturate(.68) hue-rotate(12deg)';
+        for (const repeat of [-1, 0, 1])
+          ctx.drawImage(
+            this.image,
+            left + repeat * imageWidth,
+            top,
+            imageWidth,
+            imageHeight,
+          );
+        ctx.filter = 'none';
+        ctx.fillStyle = '#10384330';
+        ctx.fillRect(0, 0, width, height);
+      } else if (this.software) {
+        this.drawSoftwareGlobe();
+      }
+      this.overlays?.draw();
+      if (this.options.grid) this.drawGrid();
+      if (this.options.coast) this.drawCoast();
+      const obstacles = this.onFrame();
+      if (this.options.labels) this.drawLabels(obstacles);
+    }
+
+    drawSoftwareGlobe() {
+      const { width, height, camera, scale, ctx, software } = this;
+      const { canvas, texture } = software;
+      const moving = performance.now() - this.lastMove < 120;
+      const key = [
+        width,
+        height,
+        camera.lon,
+        camera.lat,
+        scale,
+        this.flat,
+        moving,
+        ...this.weights,
+      ].join('/');
+      if (moving) {
+        clearTimeout(this.refine);
+        this.refine = setTimeout(() => this.requestDraw(), 150);
+      }
+      if (software.key !== key) {
+        const ratio = Math.min(
+          this.dpr,
+          Math.sqrt((moving ? 145000 : 1550000) / (width * height)),
+        );
+        const layers = this.layers.filter(
+          (layer, i) => this.weights[i] && layer.pixels,
+        );
+        const columns = Math.max(1, Math.round(width * ratio));
+        const rows = Math.max(1, Math.round(height * ratio));
+        if (canvas.width !== columns || canvas.height !== rows) {
+          canvas.width = columns;
+          canvas.height = rows;
+        }
+        const surface = canvas.getContext('2d');
+        const image = surface.createImageData(columns, rows);
+        const { data } = image;
+        const focus = camera.lat * RAD;
+        const sinFocus = Math.sin(focus);
+        const cosFocus = Math.cos(focus);
+        const lonOffset = 0.5 + camera.lon / 360;
+        const stepX = width / (columns * scale);
+        const stepY = height / (rows * scale);
+        for (let row = 0; row < rows; row += 1) {
+          const y = (rows / 2 - row - 0.5) * stepY;
+          for (let column = 0; column < columns; column += 1) {
+            const x = (column - columns / 2 + 0.5) * stepX;
+            const radiusSquared = x * x + y * y;
+            const index = 4 * (row * columns + column);
+            if (!this.flat && radiusSquared > 1) {
+              const glow = 48 * Math.exp((1 - Math.sqrt(radiusSquared)) * 39);
+              data[index] = 6 + glow * 0.31;
+              data[index + 1] = 14 + glow * 0.73;
+              data[index + 2] = 23 + glow;
+            } else {
+              const z = this.flat ? 1 : Math.sqrt(1 - radiusSquared);
+              const lat = this.flat
+                ? clamp(focus + y, -Math.PI / 2, Math.PI / 2)
+                : Math.asin(clamp(z * sinFocus + y * cosFocus, -1, 1));
+              const lon = this.flat
+                ? x / Math.max(0.28, cosFocus)
+                : Math.atan2(x, z * cosFocus - y * sinFocus);
+              const u = Math.floor(
+                ((lonOffset + lon / (2 * Math.PI) + 1) % 1) * software.width,
+              );
+              const v = Math.min(
+                software.height - 1,
+                Math.floor((0.5 - lat / Math.PI) * software.height),
+              );
+              const sample = (v * software.width + u) * 4;
+              const light = 0.64 + 0.34 * z;
+              const rim = (1 - z) ** 4 * 64;
+              data[index] = texture[sample] * 0.66 * light + rim * 0.28;
+              data[index + 1] = texture[sample + 1] * 0.76 * light + rim * 0.8;
+              data[index + 2] = texture[sample + 2] * 0.77 * light + rim;
+              const longitude = wrap(camera.lon + lon / RAD);
+              for (const layer of layers) {
+                const u = (longitude - layer.west) / layer.spanX;
+                const v = (layer.north - lat / RAD) / layer.spanY;
+                const edge = Math.min(u, v, 1 - u, 1 - v);
+                if (edge <= 0) continue;
+                const opacity =
+                  this.weights[layer.id - 6] * Math.min(1, edge / 0.055);
+                const pos =
+                  4 *
+                  (Math.floor(v * layer.image.height) * layer.image.width +
+                    Math.floor(u * layer.image.width));
+                for (let channel = 0; channel < 3; channel++) {
+                  const old = data[index + channel];
+                  data[index + channel] =
+                    old + opacity * (layer.pixels[pos + channel] * light - old);
+                }
+              }
+            }
+            data[index + 3] = 255;
+          }
+        }
+        surface.putImageData(image, 0, 0);
+        software.key = key;
+      }
+      ctx.drawImage(canvas, 0, 0, width, height);
+    }
+
+    drawCoast() {
+      const { ctx, camera, width, height } = this;
+      if (camera.zoom < 0.48) return;
+      const range = Math.max(width, height) / this.scale / RAD;
+      ctx.beginPath();
+      for (const [west, south, segments] of this.coast) {
+        if (
+          Math.abs(south + 1.5 - camera.lat) > range + 3 ||
+          Math.abs(wrap(west + 1.5 - camera.lon)) >
+            range / Math.max(0.2, Math.cos(camera.lat * RAD)) + 4
+        )
+          continue;
+        for (const segment of segments) {
+          let previous = null;
+          for (let i = 0; i < segment.length; i += 2) {
+            const p = this.point(segment[i] / 10000, segment[i + 1] / 10000);
+            if (!p) {
+              previous = null;
+              continue;
+            }
+            if (!previous || Math.abs(p[0] - previous[0]) > width / 2)
+              ctx.moveTo(...p);
+            else ctx.lineTo(...p);
+            previous = p;
+          }
+        }
+      }
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = camera.zoom > 3 ? 1.1 : 0.74;
+      ctx.strokeStyle = this.options.terrain ? '#9bebe0b3' : '#bceed9a6';
+      ctx.stroke();
+    }
+
+    drawGrid() {
+      const { ctx, width, height } = this;
+      const spacing =
+        this.camera.zoom > 7
+          ? 0.5
+          : this.camera.zoom > 3.8
+            ? 1
+            : this.camera.zoom > 2.3
+              ? 2
+              : this.camera.zoom > 0.66
+                ? 5
+                : 15;
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = '#d2f6f429';
+      ctx.setLineDash([2, 4]);
+      const line = (samples) => {
+        ctx.beginPath();
+        let previous = null;
+        for (const [lon, lat] of samples) {
+          const next = this.point(lon, lat);
+          if (!next) {
+            previous = null;
+            continue;
+          }
+          if (
+            !previous ||
+            Math.hypot(next[0] - previous[0], next[1] - previous[1]) > width / 2
+          )
+            ctx.moveTo(...next);
+          else ctx.lineTo(...next);
+          previous = next;
+        }
+        ctx.stroke();
+      };
+      if (this.camera.zoom > 2) {
+        const delta = (Math.max(width, height) / this.scale / RAD) * 1.35;
+        const lonRange = delta / Math.max(0.2, Math.cos(this.camera.lat * RAD));
+        const west =
+          Math.floor((this.camera.lon - lonRange) / spacing) * spacing;
+        const south = Math.max(
+          -90,
+          Math.floor((this.camera.lat - delta) / spacing) * spacing,
+        );
+        const east = this.camera.lon + lonRange;
+        const north = Math.min(90, this.camera.lat + delta);
+        for (let lon = west; lon <= east; lon += spacing)
+          line(
+            Array.from({ length: 41 }, (_, i) => [
+              lon,
+              south + ((north - south) * i) / 40,
+            ]),
+          );
+        for (let lat = south; lat <= north; lat += spacing)
+          line(
+            Array.from({ length: 51 }, (_, i) => [
+              west + ((east - west) * i) / 50,
+              lat,
+            ]),
+          );
+        ctx.setLineDash([]);
+        return;
+      }
+      for (let lon = -180; lon < 180; lon += spacing) {
+        if (
+          Math.abs(wrap(lon - this.camera.lon)) >
+          (this.camera.zoom > 2.3 ? 47 : 112)
+        )
+          continue;
+        line(Array.from({ length: 61 }, (_, i) => [lon, i * 3 - 90]));
+      }
+      for (let lat = -75; lat <= 75; lat += spacing) {
+        if (
+          Math.abs(lat - this.camera.lat) > (this.camera.zoom > 2.3 ? 34 : 91)
+        )
+          continue;
+        line(Array.from({ length: 121 }, (_, i) => [i * 3 - 180, lat]));
+      }
+      ctx.setLineDash([]);
+    }
+
+    drawLabels(obstacles) {
+      const { ctx, width, height } = this;
+      if (this.camera.zoom < 0.46) return;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      const compact = width < 550;
+      for (const [lon, lat, label, type, threshold = 0] of labels) {
+        if (this.camera.zoom < threshold) continue;
+        const point = this.point(lon, lat);
+        if (!point) continue;
+        const [x, y] = point;
+        const main = type === 'main';
+        const region = type === 'region';
+        const size = main
+          ? compact
+            ? 19
+            : 26
+          : region
+            ? compact
+              ? 12
+              : 15
+            : compact
+              ? 10
+              : 12;
+        ctx.font =
+          (region ? '600 ' : main ? '500 ' : '450 ') +
+          size +
+          'px "PingFang SC",system-ui,sans-serif';
+        const half = ctx.measureText(label).width / 2 + 5;
+        const above = size * 0.68;
+        if (x - half < 1 || x + half > width || y < 60 || y > height - 67)
+          continue;
+        if (
+          obstacles.some(
+            ([cx, cy, w, h]) =>
+              Math.abs(cx - x) < w + half && Math.abs(cy - y) < h + above,
+          )
+        )
+          continue;
+        obstacles.push([x, y, half, above]);
+        ctx.lineWidth = main ? 3 : 2.6;
+        ctx.strokeStyle = main ? '#0c263e73' : '#061929a1';
+        ctx.fillStyle = main
+          ? '#c1edffc2'
+          : region
+            ? '#f4f5dff2'
+            : type === 'sea'
+              ? '#c2e8f4cf'
+              : '#e2eee8ea';
+        ctx.strokeText(label, x, y);
+        ctx.fillText(label, x, y);
+      }
+      ctx.restore();
+    }
+
+    setMode(flat) {
+      if (!flat && !this.gpu && !this.software && this.image.complete) return;
+      this.flat = flat;
+      this.requestDraw();
+    }
+
+    flyTo(lon, lat, zoom = this.camera.zoom) {
+      cancelAnimationFrame(this.flight);
+      const from = { ...this.camera };
+      const delta = wrap(lon - from.lon);
+      const start = performance.now();
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const fly = (now) => {
+        this.lastMove = now;
+        const progress = reduced ? 1 : Math.min(1, (now - start) / 420);
+        const ease = 1 - (1 - progress) ** 3;
+        this.camera.lon = wrap(from.lon + delta * ease);
+        this.camera.lat = from.lat + (lat - from.lat) * ease;
+        this.camera.zoom = from.zoom + (zoom - from.zoom) * ease;
+        this.requestDraw();
+        if (progress < 1) this.flight = requestAnimationFrame(fly);
+      };
+      this.flight = requestAnimationFrame(fly);
+    }
+
+    reset() {
+      this.flyTo(initial.lon, initial.lat, initial.zoom);
+    }
+
+    zoom(factor, px = this.width / 2, py = this.height / 2) {
+      this.lastMove = performance.now();
+      const anchor = this.unproject(px, py);
+      cancelAnimationFrame(this.flight);
+      this.camera.zoom = clamp(this.camera.zoom * factor, 0.15, 15);
+      if (anchor) {
+        for (let i = 0; i < 3; i++) {
+          const after = this.unproject(px, py);
+          if (!after) break;
+          this.camera.lon = wrap(this.camera.lon + wrap(anchor[0] - after[0]));
+          this.camera.lat = clamp(
+            this.camera.lat + anchor[1] - after[1],
+            -85,
+            85,
+          );
+        }
+      }
+      this.requestDraw();
+    }
+
+    move(dx, dy) {
+      this.lastMove = performance.now();
+      const factor = 1 / (this.scale * RAD);
+      this.camera.lon = wrap(
+        this.camera.lon -
+          (dx * factor) / Math.max(0.35, Math.cos(this.camera.lat * RAD)),
+      );
+      this.camera.lat = clamp(this.camera.lat + dy * factor, -80, 80);
+      this.requestDraw();
+    }
+
+    bindControls() {
+      const { element } = this;
+      element.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('button') || event.button !== 0) return;
+        cancelAnimationFrame(this.flight);
+        element.setPointerCapture(event.pointerId);
+        this.pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      });
+      element.addEventListener('pointermove', (event) => {
+        const before = this.pointers.get(event.pointerId);
+        if (!before) return;
+        const after = [event.clientX, event.clientY];
+        this.pointers.set(event.pointerId, after);
+        if (this.pointers.size === 1)
+          this.move(after[0] - before[0], after[1] - before[1]);
+        if (this.pointers.size === 2) {
+          const other = [...this.pointers].find(
+            ([id]) => id !== event.pointerId,
+          )[1];
+          const oldDistance = Math.hypot(
+            before[0] - other[0],
+            before[1] - other[1],
+          );
+          const rect = element.getBoundingClientRect();
+          if (oldDistance > 4)
+            this.zoom(
+              Math.hypot(after[0] - other[0], after[1] - other[1]) /
+                oldDistance,
+              (other[0] + after[0]) / 2 - rect.left,
+              (other[1] + after[1]) / 2 - rect.top,
+            );
+        }
+      });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        element.addEventListener(type, (event) =>
+          this.pointers.delete(event.pointerId),
+        );
+      }
+      element.addEventListener(
+        'wheel',
+        (event) => {
+          event.preventDefault();
+          const rect = element.getBoundingClientRect();
+          this.zoom(
+            Math.exp(-clamp(event.deltaY, -190, 190) * 0.002),
+            event.clientX - rect.left,
+            event.clientY - rect.top,
+          );
+        },
+        { passive: false },
+      );
+      element.addEventListener('dblclick', (event) => {
+        const rect = element.getBoundingClientRect();
+        if (!event.target.closest('button'))
+          this.zoom(1.8, event.clientX - rect.left, event.clientY - rect.top);
+      });
+      element.addEventListener('keydown', (event) => {
+        if (event.target !== element) return;
+        const moves = {
+          ArrowUp: [0, 20],
+          ArrowDown: [0, -20],
+          ArrowLeft: [20, 0],
+          ArrowRight: [-20, 0],
+        };
+        if (moves[event.key]) this.move(...moves[event.key]);
+        else if (['+', '='].includes(event.key)) this.zoom(1.3);
+        else if (event.key === '-') this.zoom(1 / 1.3);
+        else if (event.key === 'Home') this.reset();
+        else return;
+        event.preventDefault();
+      });
+    }
+  }
+
+  window.AtlasMap = AtlasMap;
+})();
+
+// All geometry is projected with the same camera used by the event layer.
+window.installOverlays = (map, showMenu) => {
+  const $ = (id) => document.getElementById(id);
+  const active = (id) => $(id).checked;
+  const parties = {
+    China: ['中国', '#ff8480'],
+    Taiwan: ['台湾地区', '#dba2ff'],
+    Vietnam: ['越南', '#54edd6'],
+    Philippines: ['菲律宾', '#7cc0ff'],
+    Malaysia: ['马来西亚', '#ffcb57'],
+    Brunei: ['文莱', '#ff91ca'],
+    Indonesia: ['印度尼西亚', '#bded75'],
+  };
+  const types = {
+    dash: ['断续线与 U 形线', [], 2.6],
+    eez: ['专属经济区', [7, 4], 1.65],
+    sea: ['领海示意', [2, 3], 1.6],
+    shelf: ['外大陆架提交线', [9, 3, 2, 3], 1.7],
+    treaty: ['划界文件', [], 1.9],
+  };
+  const source =
+    'https://storymaps.arcgis.com/stories/3d09acc2eb0b4a6db31d39be1ab84486';
+  const oilRefs = [
+    'https://files.pca-cpa.org/pcadocs/The%20Philippines%27%20Memorial%20-%20Volume%20V%20%28Annexes%20103-157%29.pdf#page=139',
+    'https://www.zhanjiang.gov.cn/zjsfw/bmdh/zrzyj/zwggk/gtzy/dzkc/content/post_1883636.html',
+  ];
+  const fishRef =
+    'https://www.arcgis.com/home/item.html?id=4941d54145bf4b2ca3fe86714d62dc28';
+  const values = [1, 70, 85, 93, 98, 100],
+    ramp = ['#434c9a', '#3573be', '#169fc6', '#12d2bd', '#81df86', '#ffe37d'];
+  const data = {},
+    loading = new Set(),
+    failed = new Set(),
+    topics = ['claims', 'oil', 'fish'];
+  const card = $('readout'),
+    note = $('map-note');
+  let paths = [],
+    start,
+    inspectPoint,
+    hitFish = [],
+    fishPaths;
+  const elem = (tag, text) => {
+    let e = document.createElement(tag);
+    e.textContent = text;
+    return e;
+  };
+  function option(group, id, name, color, on) {
+    const label = elem('label', ''),
+      input = elem('input', '');
+    input.type = 'checkbox';
+    input.id = id;
+    input.checked = input.defaultChecked = on;
+    label.style.setProperty('--key', color);
+    label.append(input, elem('i', ''), elem('span', name));
+    $(group).append(label);
+  }
+  for (const [id, [name, color]] of Object.entries(parties))
+    option('parties', id, name, color, true);
+  for (const [id, [name]] of Object.entries(types))
+    if (id !== 'treaty')
+      option('line-types', id, name, '#c4dadd', id === 'eez' || id === 'dash');
+  const enabled = (k) =>
+    k === 'boundaries'
+      ? active('claims') || active('treaty') || active('land')
+      : active(k === 'blocks' ? 'oil' : 'fish');
+  function status() {
+    const names = { boundaries: '边界', blocks: '油气', fisheries: '渔业' };
+    const miss = [...failed].filter(enabled),
+      pending = [...loading].filter(enabled);
+    note.textContent = miss.length
+      ? miss.map((k) => names[k]).join('、') + '未加载 · 点此重试'
+      : pending.length
+        ? pending.map((k) => names[k]).join('、') + '加载中…'
+        : '';
+    note.hidden = !note.textContent;
+    note.disabled = !miss.length;
+    note.setAttribute('aria-live', 'polite');
+  }
+  async function load(k) {
+    if (!enabled(k) || data[k] || loading.has(k)) return;
+    failed.delete(k);
+    loading.add(k);
+    status();
+    try {
+      const r = await fetch('./assets/' + k + '.json');
+      if (!r.ok) throw Error(r.status);
+      data[k] = await r.json();
+      map.requestDraw();
+    } catch {
+      failed.add(k);
+    } finally {
+      loading.delete(k);
+      status();
+    }
+  }
+  note.onclick = () => {
+    for (const k of [...failed]) load(k);
+  };
+  function refresh() {
+    card.hidden = true;
+    inspectPoint = null;
+    for (const id of topics) {
+      const on = active(id);
+      $(id === 'claims' ? 'claim-options' : id + '-options').hidden = !on;
+      document
+        .querySelector('[data-topic="' + id + '"]')
+        .setAttribute('aria-pressed', String(on));
+    }
+    $('fade-row').hidden = !(active('oil') || active('fish'));
+    $('keys').title = '各方颜色、线型、资源图例与数据来源';
+    for (const k of ['boundaries', 'blocks', 'fisheries']) load(k);
+    status();
+    map.requestDraw();
+  }
+  for (const btn of document.querySelectorAll('[data-topic]')) {
+    btn.onclick = () => {
+      const id = btn.dataset.topic;
+      $(id).checked = !active(id);
+      if (id === 'claims' && active(id)) {
+        if (!Object.keys(parties).some(active))
+          for (const party in parties) $(party).checked = true;
+        if (!['dash', 'eez', 'sea', 'shelf'].some(active))
+          $('dash').checked = $('eez').checked = true;
+      }
+      refresh();
+    };
+  }
+  $('layer-menu').addEventListener('change', refresh);
+  $('fade').oninput = () => map.requestDraw();
+  $('restore').onclick = () => {
+    for (const c of $('layer-menu').querySelectorAll('input[type=checkbox]')) {
+      c.checked = c.defaultChecked;
+      c.onchange?.();
+    }
+    $('fade').value = '47';
+    $('terrain').click();
+    refresh();
+  };
+  $('layer-sources').onclick = () => {
+    showMenu(false);
+    $('about-dialog').showModal();
+    $('theme-sources').scrollIntoView({ block: 'start' });
+  };
+  $('jump12').onclick = () => {
+    showMenu(false);
+    map.flyTo(111.1, 11.4, 2.75);
+  };
+  $('jump24').onclick = () => {
+    showMenu(false);
+    map.flyTo(111.52, 20.71, 12);
+  };
+  const labels = [];
+  function trace(path, xy, close = false) {
+    let prev = null,
+      complete = true;
+    for (let i = 0; i < xy.length; i += 2) {
+      const p = map.point(xy[i], xy[i + 1]);
+      if (!p) {
+        prev = null;
+        complete = false;
+        continue;
+      }
+      if (prev && Math.abs(prev[0] - p[0]) > map.scale * 1.4) {
+        prev = null;
+        complete = false;
+      }
+      if (prev) path.lineTo(...p);
+      else path.moveTo(...p);
+      prev = p;
+    }
+    if (close && complete) path.closePath();
+  }
+  function line(path, color, width, pattern = []) {
+    const ctx = map.ctx;
+    ctx.setLineDash(pattern);
+    ctx.strokeStyle = '#041422ae';
+    ctx.lineWidth = width + 1.5;
+    ctx.stroke(path);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke(path);
+    ctx.setLineDash([]);
+  }
+  function maritime() {
+    const d = data.boundaries;
+    if (!d) return;
+    if (active('land')) {
+      const p = new Path2D();
+      for (const a of d.land) trace(p, a);
+      line(p, '#f7f5d28c', 1.15, [4, 3]);
+    }
+    for (const key of ['eez', 'sea', 'shelf', 'dash', 'treaty']) {
+      if (!active(key) || (key !== 'treaty' && !active('claims'))) continue;
+      const [, pattern, w] = types[key];
+      for (const [ids, name, year, url, lines] of d[key]) {
+        const visible = key === 'treaty' ? ['agreement'] : ids.filter(active);
+        if (!visible.length) continue;
+        const path = new Path2D();
+        for (const xy of lines) trace(path, xy);
+        const color = parties[visible[0]]?.[1] || '#f3faff';
+        line(path, color, w, pattern);
+        if (visible.length > 1) {
+          const ctx = map.ctx;
+          ctx.setLineDash([4, 6]);
+          ctx.lineWidth = w;
+          ctx.strokeStyle = parties[visible[1]][1];
+          ctx.stroke(path);
+          ctx.setLineDash([]);
+        }
+        paths.push({
+          path,
+          title: name,
+          color,
+          body:
+            (year ? '文件年份 ' + year + ' · ' : '') +
+            (key === 'treaty'
+              ? '文件涉及线段，适用范围以原文为准。'
+              : 'ICAS 2020 主张示意，非划定国界。'),
+          url: url || source,
+        });
+      }
+    }
+  }
+  function fisheries() {
+    if (!active('fish') || !data.fisheries) return;
+    const ctx = map.ctx;
+    const { width, height, camera, scale } = map;
+    const key = [width, height, camera.lon, camera.lat, scale, map.flat].join(
+      '/',
+    );
+    if (key !== fishPaths) {
+      fishPaths = key;
+      const groups = new Map();
+      const span = (Math.max(width, height) * 45) / scale;
+      for (const [value, [x, y, X, Y], rings] of data.fisheries.cells) {
+        if (y > camera.lat + span || Y < camera.lat - span) continue;
+        if (
+          Math.abs(camera.lat) < 50 &&
+          (x > camera.lon + span * 2 || X < camera.lon - span * 2)
+        )
+          continue;
+        if (!groups.has(value)) groups.set(value, new Path2D());
+        const path = groups.get(value);
+        for (const a of rings) trace(path, a, true);
+      }
+      hitFish = [...groups];
+    }
+    ctx.save();
+    ctx.globalAlpha = 1 - Number($('fade').value) / 100;
+    for (const [value, p] of hitFish) {
+      ctx.fillStyle = ramp[values.findLastIndex((x) => value >= x)];
+      ctx.fill(p, 'evenodd');
+    }
+    ctx.restore();
+  }
+  function blocks() {
+    if (!data.blocks || !active('oil')) return;
+    const ctx = map.ctx;
+    for (const [id, year, area, a] of data.blocks) {
+      const path = new Path2D();
+      trace(path, a, true);
+      const color = year === 2012 ? '#ffb34c' : '#ff79ba';
+      ctx.fillStyle = color;
+      ctx.globalAlpha = (1 - Number($('fade').value) / 100) * 0.86;
+      ctx.fill(path);
+      ctx.globalAlpha = 1;
+      line(path, color, 1.35);
+      paths.push({
+        path,
+        area,
+        title: id + ' · ' + year + ' 年',
+        color,
+        body:
+          (year === 2012 ? '中海油对外合作公告' : '前山 03 探矿权挂牌公告') +
+          ' · ' +
+          area.toLocaleString('zh-CN', { maximumFractionDigits: 4 }) +
+          ' km²。历史范围，非现行许可。',
+        url: oilRefs[Number(year === 2024)],
+      });
+      const poly = a.reduce(
+        (arr, x, i) => {
+          arr[i % 2].push(x);
+          return arr;
+        },
+        [[], []],
+      );
+      const [x, y] = poly.map((q) => (Math.min(...q) + Math.max(...q)) / 2);
+      const center = map.point(x, y);
+      if (
+        center &&
+        (map.scale / 57) * (Math.max(...poly[1]) - Math.min(...poly[1])) > 17
+      ) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 10px system-ui';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#132330';
+        ctx.strokeText(id, ...center);
+        ctx.fillStyle = '#fff9d8';
+        ctx.fillText(id, ...center);
+        labels.push([...center, 20, 8]);
+      }
+    }
+  }
+  function draw() {
+    const ctx = map.ctx;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    paths = [];
+    labels.length = 0;
+    fisheries();
+    blocks();
+    maritime();
+    if (inspectPoint && !card.hidden) {
+      const point = map.point(...inspectPoint);
+      if (point) {
+        ctx.beginPath();
+        ctx.arc(...point, 5, 0, Math.PI * 2);
+        ctx.lineWidth = 2;
+        ctx.fillStyle = '#0b2233';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function dismiss() {
+    card.hidden = true;
+    inspectPoint = null;
+    map.requestDraw();
+  }
+  $('dismiss').onclick = dismiss;
+  function inspect(x, y) {
+    const ll = map.unproject(x, y);
+    if (!ll) return dismiss();
+    const [lon, lat] = ll,
+      ctx = map.ctx;
+    ctx.save();
+    ctx.resetTransform();
+    ctx.lineWidth = 15;
+    ctx.setLineDash([]);
+    const hits = paths.filter((o) =>
+      o.area
+        ? ctx.isPointInPath(o.path, x, y)
+        : ctx.isPointInStroke(o.path, x, y),
+    );
+    if (active('fish') && data.fisheries) {
+      const value = hitFish.find(([, p]) =>
+        ctx.isPointInPath(p, x, y, 'evenodd'),
+      )?.[0];
+      const grid = data.fisheries.observations.find(
+        ([a, b]) =>
+          lon >= a && lon < a + 1.40625 && lat >= b && lat < b + 1.40625,
+      );
+      if (value) {
+        const records = grid?.[2]
+          .map((n, i) =>
+            n
+              ? ['鲭科', '鲹科', '笛鲷科', '鮨科', '鳀科', '鲱科'][i] + ' ' + n
+              : '',
+          )
+          .filter(Boolean);
+        hits.push({
+          title: '鱼类丰富度 · 全球第 ' + value + ' 百分位',
+          body:
+            '约 55 km 网格 · 非渔获量。' +
+            (records?.length
+              ? '邻近观测格 2000—2025 年记录（条） ' + records.join('、')
+              : '六科鱼类在附近网格无收录记录。'),
+          color: '#84ebc5',
+          url: fishRef,
+        });
+      }
+    }
+    ctx.restore();
+    if (!hits.length) return dismiss();
+    const content = $('info-body');
+    content.replaceChildren();
+    const seen = new Set();
+    for (const { title, body, color, url } of hits) {
+      if (seen.has(title)) continue;
+      seen.add(title);
+      const row = elem('div', ''),
+        heading = elem('strong', title),
+        link = elem('a', '来源 ↗');
+      heading.style.color = color;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      row.append(heading, link, elem('p', body));
+      content.append(row);
+    }
+    inspectPoint = ll;
+    card.hidden = false;
+    card.scrollTop = 0;
+    map.requestDraw();
+  }
+  map.element.addEventListener('pointerdown', (e) => {
+    start =
+      e.isPrimary && e.button === 0 && !map.element.closest('.measuring')
+        ? [e.clientX, e.clientY]
+        : null;
+    if (!card.hidden) dismiss();
+  });
+  map.element.addEventListener('pointermove', (e) => {
+    if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6)
+      start = null;
+  });
+  map.element.addEventListener('pointercancel', () => {
+    start = null;
+  });
+  map.element.addEventListener('pointerup', (e) => {
+    if (!start || !e.isPrimary) return;
+    start = null;
+    const b = map.element.getBoundingClientRect();
+    inspect(e.clientX - b.left, e.clientY - b.top);
+  });
+  map.element.addEventListener(
+    'wheel',
+    () => {
+      if (!card.hidden) dismiss();
+    },
+    { passive: true },
+  );
+  map.overlays = { draw, labels };
+  refresh();
+  return map.overlays;
+};
+
+(() => {
+  const catalog = window.ATLAS_CATALOG;
+  const events = catalog.events;
+  const categories = {
+    security: ['海上动态', '#ffac69'],
+    diplomacy: ['外交政策', '#58e3d0'],
+    energy: ['能源矿产', '#aedc83'],
+    infrastructure: ['产业基建', '#7bbdff'],
+    politics: ['政局变化', '#d6a3ff'],
+  };
+  const evidenceLabels = {
+    confirmed: '日报列为事实',
+    stated: '当事方说法',
+    reported: '媒体报道',
+  };
+  const $ = (id) => document.getElementById(id);
+  const controls = Object.fromEntries(
+    [
+      'coverage',
+      'about',
+      'about-dialog',
+      'about-coverage',
+      'map-summary',
+      'map-coordinate',
+      'markers',
+      'legend',
+      'globe',
+      'flat',
+      'zoom-in',
+      'zoom-out',
+      'home',
+      'search',
+      'region',
+      'evidence',
+      'clear',
+      'result-count',
+      'detail',
+      'events',
+      'list-label',
+      'sort',
+      'export',
+      'histogram',
+      'scrubber',
+      'active-date',
+      'time-ticks',
+      'play',
+      'all-time',
+    ].map((id) => [id, $(id)]),
+  );
+  const day = 86400000;
+  const dates = events.map((item) => item.date).sort();
+  const minimum = dates[0];
+  const maximum = catalog.metadata.briefDates.at(-1);
+  const origin = Date.parse(minimum);
+  const last = (Date.parse(maximum) - origin) / day;
+  const formatDate = (index) =>
+    new Date(origin + index * day).toISOString().slice(0, 10);
+  const shortDate = (date) => date.slice(5).replace('-', '.');
+  const entryFromLocation = () =>
+    events.find((item) => location.hash === '#event=' + item.id);
+  let selected = entryFromLocation() || events[0];
+  let category = '';
+  let cursor = null;
+  let singleDay = false;
+  let visible = events;
+  let clusterIds = null;
+  let ascending = false;
+  let timer = null;
+  const markerButtons = new Map();
+
+  const node = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const button = (className, text) => {
+    const el = node('button', className, text);
+    el.type = 'button';
+    return el;
+  };
+  const externalLink = ({ label, url }) => {
+    const el = node('a', '', label + ' ↗');
+    el.href = url;
+    el.target = '_blank';
+    el.rel = 'noreferrer noopener';
+    return el;
+  };
+  const archive = document.querySelector('.archive');
+  const map = new window.AtlasMap($('map'), drawMarkers);
+
+  const panel = $('layer-menu');
+  const atlas = document.querySelector('.atlas');
+  function layers(open) {
+    panel.hidden = !open;
+    $('keys').setAttribute('aria-expanded', String(open));
+    if (open) {
+      $('readout').hidden = true;
+      panel.querySelector('.panel-content').scrollTop = 0;
+    }
+    $('layers').setAttribute('aria-expanded', String(open));
+  }
+  const themes = window.installOverlays(map, layers);
+  $('keys').onclick = () => layers(panel.hidden);
+  $('hide-panel').onclick = () => layers(false);
+  $('layers').onclick = () => layers(panel.hidden);
+  document.addEventListener('pointerdown', (event) => {
+    if (!panel.hidden && !event.target.closest('#layer-menu,#layers,#keys'))
+      layers(false);
+  });
+  function expand(enabled) {
+    document.body.classList.toggle('expanded', enabled);
+    $('expand').setAttribute('aria-pressed', String(enabled));
+    const name = enabled ? '退出全屏' : '全屏地图';
+    $('expand').title = name;
+    $('expand').setAttribute('aria-label', name);
+    if (!enabled) atlas.scrollIntoView({ block: 'nearest' });
+  }
+  $('expand').onclick = () =>
+    expand(!document.body.classList.contains('expanded'));
+  function setTerrain(enabled) {
+    map.options.terrain = enabled;
+    $('terrain').setAttribute('aria-pressed', String(enabled));
+    $('satellite').setAttribute('aria-pressed', String(!enabled));
+    panel.querySelector('.depth-key').hidden = !enabled;
+    map.requestDraw();
+  }
+  $('terrain').onclick = () => setTerrain(true);
+  $('satellite').onclick = () => setTerrain(false);
+  for (const [id, option] of [
+    ['graticule', 'grid'],
+    ['labels', 'labels'],
+    ['coast', 'coast'],
+  ]) {
+    $(id).onchange = () => {
+      map.options[option] = $(id).checked;
+      map.requestDraw();
+    };
+  }
+  $('map').addEventListener('coastmissing', () => {
+    $('coast').checked = false;
+    $('coast').disabled = true;
+  });
+  $('credits').onclick = () => {
+    $('about-dialog').showModal();
+  };
+  $('back-map').onclick = () => atlas.scrollIntoView({ block: 'start' });
+  const radius = 6371.0088;
+  const radians = Math.PI / 180;
+  const ruler = $('ruler');
+  const measureHint = document.querySelector('.measure-hint');
+  let measuring = false,
+    points = [],
+    press = null;
+  function measure(enabled) {
+    measuring = enabled;
+    $('readout').hidden = true;
+    points = [];
+    measureHint.hidden = !enabled;
+    $('measure').setAttribute('aria-pressed', String(enabled));
+    $('measure-text').textContent = '在地图上点选起点';
+    atlas.classList.toggle('measuring', enabled);
+    map.requestDraw();
+  }
+  $('measure').onclick = () => measure(!measuring);
+  $('measure-end').onclick = () => measure(false);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || $('about-dialog').open) return;
+    if (!panel.hidden) layers(false);
+    else if (!$('readout').hidden) $('readout').hidden = true;
+    else if (measuring) measure(false);
+    else if (document.body.classList.contains('expanded')) expand(false);
+  });
+  const cartesian = ([lon, lat]) => [
+    Math.cos(lat * radians) * Math.cos(lon * radians),
+    Math.cos(lat * radians) * Math.sin(lon * radians),
+    Math.sin(lat * radians),
+  ];
+  function drawRuler() {
+    if (ruler.width !== map.grid.width || ruler.height !== map.grid.height) {
+      ruler.width = map.grid.width;
+      ruler.height = map.grid.height;
+    }
+    const ctx = ruler.getContext('2d');
+    ctx.setTransform(map.dpr, 0, 0, map.dpr, 0, 0);
+    ctx.clearRect(0, 0, map.width, map.height);
+    if (!points.length) return;
+    if (points.length === 2) {
+      const [start, end] = points.map(cartesian);
+      const angle = Math.acos(
+        Math.max(
+          -1,
+          Math.min(
+            1,
+            start.reduce((sum, value, i) => sum + value * end[i], 0),
+          ),
+        ),
+      );
+      const distance = radius * angle;
+      $('measure-text').textContent =
+        distance.toFixed(1) +
+        ' 公里 · ' +
+        (distance / 1.852).toFixed(1) +
+        ' 海里';
+      let last = null;
+      ctx.beginPath();
+      for (let step = 0; step <= 100; step++) {
+        const t = step / 100;
+        const [x, y, z] = start.map(
+          (value, i) =>
+            value * Math.sin((1 - t) * angle) + end[i] * Math.sin(t * angle),
+        );
+        const p =
+          angle < 1e-7
+            ? map.point(...points[0])
+            : map.point(
+                Math.atan2(y, x) / radians,
+                Math.atan2(z, Math.hypot(x, y)) / radians,
+              );
+        if (p) {
+          if (!last || Math.abs(last[0] - p[0]) > map.width / 2)
+            ctx.moveTo(...p);
+          else ctx.lineTo(...p);
+        }
+        last = p;
+      }
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#091824bb';
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffdc84';
+      ctx.setLineDash([7, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const point of points) {
+      const p = map.point(...point);
+      if (!p) continue;
+      ctx.beginPath();
+      ctx.arc(...p, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffde88';
+      ctx.fill();
+      ctx.strokeStyle = '#0c2032';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+  $('map').addEventListener('pointerdown', (event) => {
+    press =
+      measuring && event.isPrimary && event.button === 0
+        ? [event.clientX, event.clientY]
+        : null;
+  });
+  $('map').addEventListener('pointerup', (event) => {
+    if (
+      !measuring ||
+      !press ||
+      Math.hypot(press[0] - event.clientX, press[1] - event.clientY) > 5
+    )
+      return;
+    press = null;
+    const rect = $('map').getBoundingClientRect();
+    const location = map.unproject(
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+    );
+    if (!location) return;
+    if (points.length === 2) points = [];
+    points.push(location);
+    $('measure-text').textContent = '点选终点';
+    map.requestDraw();
+  });
+  const coordinate = (value, pos, neg) =>
+    Math.abs(value).toFixed(2) + '°' + (value < 0 ? neg : pos);
+  function showCoord([lon, lat], label) {
+    $('map-coordinate').textContent =
+      label +
+      ' ' +
+      coordinate(lat, 'N', 'S') +
+      '  ' +
+      coordinate(lon, 'E', 'W');
+  }
+  $('map').addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || event.buttons) return;
+    const rect = $('map').getBoundingClientRect();
+    const pos = map.unproject(
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+    );
+    if (pos) showCoord(pos, '指针');
+  });
+  $('map').addEventListener('pointerleave', () =>
+    showCoord([map.camera.lon, map.camera.lat], '中心'),
+  );
+
+  function drawInstruments() {
+    const kilometers = (radius * 76) / map.scale;
+    const unit = 10 ** Math.floor(Math.log10(kilometers));
+    const length =
+      [5, 2, 1].find((factor) => factor * unit <= kilometers) * unit;
+    $('distance').textContent = length + ' km';
+    $('distance').style.setProperty(
+      '--bar-width',
+      (length * map.scale) / radius + 'px',
+    );
+    showCoord([map.camera.lon, map.camera.lat], '中心');
+    drawRuler();
+  }
+
+  function markerRing(items) {
+    const stops = [];
+    let offset = 0;
+    for (const [key, [, color]] of Object.entries(categories)) {
+      const count = items.filter((item) => item.category === key).length;
+      if (!count) continue;
+      const end = offset + (360 * count) / items.length;
+      stops.push(color + ' ' + offset + 'deg ' + end + 'deg');
+      offset = end;
+    }
+    return 'conic-gradient(' + stops.join(',') + ')';
+  }
+
+  function setMode(flat) {
+    map.setMode(flat);
+    controls.globe.setAttribute('aria-pressed', String(!map.flat));
+    controls.flat.setAttribute('aria-pressed', String(map.flat));
+    $('map').setAttribute(
+      'aria-label',
+      (map.flat ? '平面地图' : '地球视图') + '。方向键平移，加号和减号缩放。',
+    );
+  }
+  $('map').addEventListener('mapfallback', () => {
+    setMode(true);
+    controls.globe.disabled = true;
+    controls.globe.title = '此浏览器使用平面地图模式';
+  });
+  controls.globe.addEventListener('click', () => setMode(false));
+  controls.flat.addEventListener('click', () => setMode(true));
+  controls['zoom-in'].addEventListener('click', () => map.zoom(1.37));
+  controls['zoom-out'].addEventListener('click', () => map.zoom(1 / 1.37));
+  controls.home.addEventListener('click', () => {
+    map.reset();
+    clusterIds = null;
+    update();
+  });
+
+  function filterText(item) {
+    return [
+      item.title,
+      item.summary,
+      item.place,
+      item.region,
+      item.date,
+      item.brief,
+      categories[item.category][0],
+      evidenceLabels[item.evidence],
+      ...item.sources.map((source) => source.label),
+    ]
+      .join(' ')
+      .toLowerCase();
+  }
+
+  function candidates() {
+    const terms = controls.search.value
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    return events.filter(
+      (item) =>
+        (!category || item.category === category) &&
+        (!controls.region.value || item.region === controls.region.value) &&
+        (!controls.evidence.value ||
+          item.evidence === controls.evidence.value) &&
+        terms.every((term) => filterText(item).includes(term)),
+    );
+  }
+
+  function update() {
+    const matched = candidates();
+    controls.play.disabled = !matched.length;
+    const cutoff = cursor === null ? maximum : formatDate(cursor);
+    visible = matched.filter((item) =>
+      singleDay && cursor !== null ? item.date === cutoff : item.date <= cutoff,
+    );
+    if (selected && !visible.includes(selected)) {
+      selected = null;
+      if (location.hash.startsWith('#event='))
+        history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (clusterIds) {
+      const retained = visible.filter((item) => clusterIds.has(item.id));
+      clusterIds = retained.length
+        ? new Set(retained.map((item) => item.id))
+        : null;
+    }
+    const shown = listItems();
+    controls['result-count'].textContent = shown.length + ' 条事件';
+    controls.export.disabled = !shown.length;
+    $('fit').disabled = !shown.length;
+    controls['map-summary'].textContent =
+      visible.length +
+      ' 条事件　/　' +
+      catalog.metadata.briefDates.length +
+      ' 份日报';
+    controls['list-label'].textContent = clusterIds
+      ? '当前热点 · ' + shown.length + ' 条'
+      : ascending
+        ? '最早事件'
+        : '最新事件';
+    controls.legend
+      .querySelectorAll('button')
+      .forEach((el) =>
+        el.setAttribute(
+          'aria-pressed',
+          String(el.dataset.category === category),
+        ),
+      );
+    controls.events.replaceChildren();
+    const list = ascending ? [...shown].reverse() : shown;
+    if (!list.length)
+      controls.events.append(
+        node(
+          'p',
+          'empty',
+          '当前筛选没有匹配的事件。可以调整关键词、地区或时间。',
+        ),
+      );
+    if (clusterIds) {
+      const restore = button('text-button', '返回全部匹配事件');
+      restore.addEventListener('click', () => {
+        clusterIds = null;
+        update();
+        controls['list-label'].focus();
+      });
+      controls.events.append(restore);
+    }
+    for (const item of list) {
+      const card = button('event');
+      card.dataset.id = item.id;
+      card.setAttribute('aria-current', String(selected === item));
+      card.style.setProperty('--dot', categories[item.category][1]);
+      const wrapper = node('span');
+      wrapper.append(
+        node('h3', '', item.title),
+        node('p', '', item.place + ' · ' + evidenceLabels[item.evidence]),
+      );
+      const time = node('time', '', shortDate(item.date));
+      time.dateTime = item.date;
+      card.append(node('i', 'event-dot'), wrapper, time);
+      card.addEventListener('click', () =>
+        select(item, { zoom: true, show: true }),
+      );
+      controls.events.append(card);
+    }
+    drawDetail();
+    drawTimeline(matched);
+    map.requestDraw();
+  }
+
+  function select(item, { zoom = false, show = false, write = true } = {}) {
+    if (show) {
+      stop();
+      if (document.body.classList.contains('expanded')) expand(false);
+    }
+    selected = item;
+    if (write) history.replaceState(null, '', '#event=' + item.id);
+    if (zoom) {
+      map.flyTo(item.lon, item.lat, Math.max(map.camera.zoom, 1.65));
+    }
+    update();
+    if (show) revealArchive();
+  }
+
+  function revealArchive() {
+    const target = selected
+      ? controls.detail.querySelector('h3')
+      : $('results-heading');
+    if (!target) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (matchMedia('(max-width:730px)').matches)
+      target.scrollIntoView({
+        behavior: reduced ? 'instant' : 'smooth',
+        block: 'center',
+      });
+    else archive.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+    target.focus({ preventScroll: true });
+  }
+
+  function drawDetail() {
+    $('back-map').hidden = !selected;
+    controls.detail.hidden = !selected;
+    controls.detail.replaceChildren();
+    if (!selected) return;
+    const item = selected;
+    const close = button('close quiet', '×');
+    close.setAttribute('aria-label', '关闭事件详情');
+    close.addEventListener('click', () => {
+      selected = null;
+      history.replaceState(null, '', location.pathname + location.search);
+      update();
+      (
+        controls.events.querySelector('[data-id="' + item.id + '"]') ||
+        $('results-heading')
+      ).focus({ preventScroll: true });
+    });
+    const heading = node('div', 'detail-header');
+    const cat = node('span', 'tag', categories[item.category][0]);
+    cat.style.color = categories[item.category][1];
+    heading.append(cat, node('span', 'tag', evidenceLabels[item.evidence]));
+    const title = node('h3', '', item.title);
+    title.tabIndex = -1;
+    const when = node(
+      'div',
+      'detail-date',
+      item.date + ' · 日报 ' + shortDate(item.brief),
+    );
+    const locationLabel = node(
+      'p',
+      'precision',
+      item.place + ' · ' + item.precision,
+    );
+    const paths = node('div', 'sources');
+    for (const source of item.sources) paths.append(externalLink(source));
+    const peers = events.filter(
+      (event) => event.series === item.series && event !== item,
+    );
+    controls.detail.append(
+      close,
+      heading,
+      title,
+      when,
+      node('p', '', item.summary),
+      locationLabel,
+      paths,
+    );
+    const actions = node('div', 'detail-actions');
+    const locate = button('', '地图定位');
+    locate.addEventListener('click', () => {
+      map.flyTo(item.lon, item.lat, Math.max(map.camera.zoom, 3));
+      atlas.scrollIntoView({ block: 'nearest' });
+    });
+    const copy = button('', '复制链接');
+    copy.addEventListener('click', async () => {
+      const url = new URL(location.href);
+      url.hash = 'event=' + item.id;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        copy.textContent = '已复制';
+        setTimeout(() => {
+          copy.textContent = '复制链接';
+        }, 1800);
+      } catch {
+        const field = node('input');
+        field.readOnly = true;
+        field.value = url.href;
+        field.setAttribute('aria-label', '事件链接');
+        actions.replaceChildren(field);
+        field.select();
+      }
+    });
+    actions.append(locate, copy);
+    controls.detail.append(actions);
+    if (peers.length) {
+      const related = node('div', 'related');
+      related.append(node('span', '', '同一议题'));
+      for (const peer of [...peers].reverse()) {
+        const go = button('', shortDate(peer.date));
+        go.title = peer.title;
+        go.setAttribute('aria-label', peer.date + ' ' + peer.title);
+        go.addEventListener('click', () => {
+          resetFilters();
+          select(peer, { zoom: true, show: true });
+        });
+        related.append(go);
+      }
+      controls.detail.append(related);
+    }
+  }
+
+  function drawMarkers() {
+    const { width, height } = map;
+    if (!width || !height) return [];
+    const groups = [];
+    const exclusions = [
+      [92, 39, 90, 35],
+      ...(width < 550 ? [[141, 84, 141, 19]] : [[180, 108, 171, 22]]),
+      [width - 100, 36, 99, 31],
+      [width - 32, height - 166, 24, 81],
+      [145, height - (width < 550 ? 59 : 69), 146, 13],
+    ];
+    const clusterDistance = width < 550 ? 35 : 39;
+    const items = !$('pins').checked
+      ? []
+      : selected
+        ? [selected, ...visible.filter((item) => item !== selected)]
+        : visible;
+    for (const item of items) {
+      const p = map.point(item.lon, item.lat);
+      if (
+        !p ||
+        p[0] < 14 ||
+        p[0] > width - 14 ||
+        p[1] < 15 ||
+        p[1] > height - 53 ||
+        exclusions.some(
+          ([cx, cy, w, h]) =>
+            Math.abs(cx - p[0]) < w + 12 && Math.abs(cy - p[1]) < h + 12,
+        )
+      )
+        continue;
+      const group = groups.find(
+        (other) => Math.hypot(p[0] - other.x, p[1] - other.y) < clusterDistance,
+      );
+      if (group) group.items.push(item);
+      else groups.push({ x: p[0], y: p[1], items: [item] });
+    }
+    const keep = new Set();
+    const obstacles = groups.map(({ x, y, items }) => [
+      x,
+      y,
+      items.length > 1 ? 18 : 11,
+      items.length > 1 ? 18 : 11,
+    ]);
+    const small = width < 550;
+    obstacles.push(...exclusions, ...themes.labels);
+    const { ctx } = map;
+    ctx.save();
+    ctx.font =
+      '600 ' + (small ? 11 : 12) + 'px "PingFang SC", system-ui, sans-serif';
+    for (const { x, y, items: hits } of groups) {
+      const primary = hits[0];
+      const key = hits
+        .map((item) => item.id)
+        .sort()
+        .join(',');
+      keep.add(key);
+      let marker = markerButtons.get(key);
+      if (!marker) {
+        marker = button('marker');
+        marker.addEventListener('pointerdown', (event) =>
+          event.stopPropagation(),
+        );
+        marker.addEventListener('click', () => {
+          if (hits.length === 1) {
+            clusterIds = null;
+            select(primary, { show: true });
+          } else {
+            clusterIds = new Set(hits.map((item) => item.id));
+            select(hits.includes(selected) ? selected : hits[0], {
+              show: true,
+            });
+          }
+        });
+        controls.markers.append(marker);
+        markerButtons.set(key, marker);
+      }
+      const active = hits.includes(selected);
+      marker.classList.toggle(
+        'fresh',
+        cursor !== null &&
+          hits.some((item) => item.date === formatDate(cursor)),
+      );
+      marker.style.setProperty('--dot', categories[primary.category][1]);
+      if (!marker.dataset.ready) {
+        marker.style.setProperty('--ring', markerRing(hits));
+        marker.dataset.ready = 'true';
+      }
+      marker.title =
+        hits.length === 1
+          ? primary.title
+          : primary.place + '附近 · ' + hits.length + ' 条，点击查看';
+      marker.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`;
+      marker.classList.toggle('single', hits.length === 1);
+      marker.setAttribute('aria-current', String(active));
+      marker.setAttribute(
+        'aria-label',
+        hits.length === 1
+          ? primary.title
+          : primary.place + '附近 ' + hits.length + ' 条事件',
+      );
+      if (!marker.firstChild) {
+        marker.append(
+          node('span', 'count', hits.length === 1 ? '' : String(hits.length)),
+        );
+      }
+      const name = primary.place
+        .replace('卡马里内斯北省 Mercedes', '梅赛德斯')
+        .replace('马来西亚东海岸铁路走廊', '东海岸铁路')
+        .replace('西内格罗斯省卡瓦延近海', '西内格罗斯')
+        .replace('附近', '');
+      const textWidth = ctx.measureText(name).width + 12;
+      const gap = hits.length > 1 ? 22 : 13;
+      let placed = false;
+      if (
+        map.options.labels &&
+        (active ||
+          (map.camera.zoom >= 0.78 &&
+            (!small || hits.length > 1 || map.camera.zoom >= 1.6)))
+      ) {
+        const shift = textWidth / 2 + gap;
+        const sign = x > width * 0.7 ? -1 : 1;
+        const options = [
+          [sign * shift, 0],
+          [-sign * shift, 0],
+          [0, -gap - 10],
+          [0, gap + 10],
+        ];
+        for (const [dx, dy] of options) {
+          const cx = x + dx,
+            cy = y + dy;
+          if (
+            cx < textWidth / 2 + 6 ||
+            cx > width - textWidth / 2 - 6 ||
+            cy < 23 ||
+            cy > height - 67
+          )
+            continue;
+          if (
+            obstacles.some(
+              ([a, b, w, h]) =>
+                Math.abs(cx - a) < w + textWidth / 2 &&
+                Math.abs(cy - b) < h + 9,
+            )
+          )
+            continue;
+          obstacles.push([cx, cy, textWidth / 2 + 2, 11]);
+          let caption = marker.querySelector('.marker-caption');
+          if (!caption) {
+            caption = node('span', 'marker-caption');
+            marker.append(caption);
+          }
+          if (caption.textContent !== name) caption.textContent = name;
+          caption.style.transform =
+            'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px)';
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) marker.querySelector('.marker-caption')?.remove();
+    }
+    ctx.restore();
+    for (const [key, marker] of markerButtons) {
+      if (!keep.has(key)) {
+        marker.remove();
+        markerButtons.delete(key);
+      }
+    }
+    drawInstruments();
+    return obstacles;
+  }
+
+  function drawTimeline(matched) {
+    const days = new Map();
+    for (const item of matched)
+      days.set(item.date, (days.get(item.date) || 0) + 1);
+    const peak = Math.max(1, ...days.values());
+    controls.histogram.replaceChildren(
+      ...Array.from({ length: last + 1 }, (_, index) => {
+        const date = formatDate(index);
+        const tick = node(
+          'i',
+          index === cursor
+            ? 'today'
+            : cursor !== null && index > cursor
+              ? 'future'
+              : '',
+        );
+        tick.title = shortDate(date) + ' · ' + (days.get(date) || 0) + ' 条';
+
+        tick.style.height =
+          (days.has(date) ? 3 + (19 * days.get(date)) / peak : 2) + 'px';
+        return tick;
+      }),
+    );
+    $('day-mode').setAttribute('aria-pressed', String(singleDay));
+    $('day-mode').textContent = singleDay ? '单日 ⇄' : '累计 ⇄';
+    controls.scrubber.value = cursor ?? last;
+    controls.scrubber.setAttribute(
+      'aria-valuetext',
+      cursor === null
+        ? '全部时间'
+        : formatDate(cursor) + (singleDay ? ' 当日' : '及之前'),
+    );
+    controls['active-date'].textContent =
+      cursor === null ? '全部时间' : formatDate(cursor);
+    controls['all-time'].setAttribute('aria-pressed', String(cursor === null));
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    controls.play.textContent = '▶';
+    controls.play.setAttribute('aria-label', '播放时间轴');
+    controls.play.title = '播放时间轴';
+  }
+
+  function resetFilters() {
+    stop();
+    cursor = null;
+    singleDay = false;
+    category = '';
+    clusterIds = null;
+    controls.search.value = '';
+    controls.region.value = '';
+    controls.evidence.value = '';
+  }
+
+  function listItems() {
+    return clusterIds
+      ? visible.filter((item) => clusterIds.has(item.id))
+      : visible;
+  }
+  function fitRows(rows) {
+    if (!rows.length) return;
+    const lons = rows.map((item) => item.lon);
+    const lats = rows.map((item) => item.lat);
+    const lon = (Math.max(...lons) + Math.min(...lons)) / 2;
+    const lat = (Math.max(...lats) + Math.min(...lats)) / 2;
+    const dx = Math.max(...lons) - Math.min(...lons);
+    const dy = Math.max(...lats) - Math.min(...lats);
+    const scale =
+      Math.min(
+        (map.width - 125) / Math.max(1, dx),
+        (map.height - 292) / Math.max(1, dy),
+      ) / radians;
+    map.flyTo(
+      lon,
+      lat,
+      Math.max(0.18, Math.min(3.4, (scale * map.camera.zoom) / map.scale)),
+    );
+  }
+  $('fit').onclick = () => {
+    fitRows(listItems());
+    atlas.scrollIntoView({ block: 'nearest' });
+  };
+  $('day-mode').onclick = () => {
+    stop();
+    singleDay = !singleDay;
+    clusterIds = null;
+    if (cursor === null)
+      cursor = (Date.parse(candidates()[0]?.date ?? maximum) - origin) / day;
+    update();
+  };
+  controls.histogram.onclick = (event) => {
+    const bounds = controls.histogram.getBoundingClientRect();
+    const fraction = (event.clientX - bounds.left - 6) / (bounds.width - 12);
+    stop();
+    cursor = Math.min(last, Math.max(0, Math.round(fraction * last)));
+    clusterIds = null;
+    update();
+  };
+  controls.scrubber.max = last;
+  controls.scrubber.addEventListener('input', () => {
+    stop();
+    clusterIds = null;
+    cursor = Number(controls.scrubber.value);
+    update();
+  });
+  controls['all-time'].addEventListener('click', () => {
+    stop();
+    cursor = null;
+    singleDay = false;
+    clusterIds = null;
+    update();
+  });
+  controls.play.addEventListener('click', () => {
+    if (timer) {
+      stop();
+      return;
+    }
+    const days = candidates().map(
+      (item) => (Date.parse(item.date) - origin) / day,
+    );
+    if (!days.length) return;
+    fitRows(candidates());
+    const firstDay = Math.min(...days);
+    const lastDay = Math.max(...days);
+    if (cursor === null || cursor >= lastDay || cursor < firstDay)
+      cursor = firstDay;
+    clusterIds = null;
+    controls.play.textContent = 'Ⅱ';
+    controls.play.setAttribute('aria-label', '暂停时间轴');
+    controls.play.title = '暂停时间轴';
+    update();
+    timer = setInterval(() => {
+      const next = days.filter((index) => index > cursor);
+      cursor = next.length ? Math.min(...next) : lastDay;
+      update();
+      if (cursor >= lastDay) stop();
+    }, 580);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  controls['time-ticks'].append(
+    ...[0, 0.25, 0.5, 0.75, 1].map((fraction) =>
+      node('span', '', shortDate(formatDate(Math.round(last * fraction)))),
+    ),
+  );
+  controls.sort.addEventListener('click', () => {
+    ascending = !ascending;
+    controls.sort.textContent = ascending ? '时间 ↑' : '时间 ↓';
+    controls.sort.setAttribute('aria-pressed', String(ascending));
+    update();
+  });
+  controls.export.addEventListener('click', () => {
+    const rows = listItems();
+    const collection = {
+      type: 'FeatureCollection',
+      features: rows.map(({ id, lon, lat, ...properties }) => ({
+        type: 'Feature',
+        id,
+        geometry: { type: 'Point', coordinates: [lon, lat] },
+        properties,
+      })),
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(collection, null, 2)], {
+        type: 'application/geo+json',
+      }),
+    );
+    const download = node('a');
+    download.href = url;
+    download.download = 'south-china-sea-events.geojson';
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  for (const key of ['search', 'region', 'evidence']) {
+    controls[key].addEventListener(
+      key === 'search' ? 'input' : 'change',
+      () => {
+        stop();
+        clusterIds = null;
+        update();
+      },
+    );
+  }
+  controls.clear.addEventListener('click', () => {
+    resetFilters();
+    update();
+  });
+  const regions = [...new Set(events.map((item) => item.region))].sort((a, b) =>
+    a.localeCompare(b, 'zh-CN'),
+  );
+  for (const place of regions) controls.region.add(new Option(place, place));
+  for (const [key, [label, color]] of Object.entries(categories)) {
+    const toggle = button('', label);
+    toggle.prepend(node('i'));
+    toggle.style.setProperty('--dot', color);
+    toggle.dataset.category = key;
+    toggle.addEventListener('click', () => {
+      stop();
+      category = category === key ? '' : key;
+      clusterIds = null;
+      update();
+    });
+    controls.legend.append(toggle);
+  }
+  window.addEventListener('keydown', (event) => {
+    if (
+      event.key === '/' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !$('about-dialog').open &&
+      !event.target.closest('input,select,textarea')
+    ) {
+      event.preventDefault();
+      if (document.body.classList.contains('expanded')) expand(false);
+      controls.search.focus();
+    }
+  });
+  controls.about.addEventListener('click', () =>
+    controls['about-dialog'].showModal(),
+  );
+  controls.coverage.textContent =
+    shortDate(catalog.metadata.briefDates[0]) + ' — ' + shortDate(maximum);
+  controls['about-coverage'].textContent =
+    `本图收录 ${catalog.metadata.briefDates[0]} 至 ${maximum} 期间 ${catalog.metadata.briefDates.length} 份南海通日报，共 ${events.length} 条热点与跟踪节点。数字标记显示邻近事件总数，外圈各色弧段表示对应类别的占比。`;
+  $('results-heading').tabIndex = -1;
+  controls['list-label'].tabIndex = -1;
+  window.addEventListener('hashchange', () => {
+    const item = entryFromLocation();
+    if (!item) return;
+    resetFilters();
+    select(item, { zoom: true, write: false });
+  });
+  update();
+  if (entryFromLocation()) select(selected, { zoom: true, write: false });
+})();
+
+});
+</script></body>
 </html>
